@@ -33,6 +33,7 @@
 		A1B2C3D4E5F60000000083 /* libggml-cpu.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000073 /* libggml-cpu.a */; };
 		A1B2C3D4E5F60000000084 /* libggml-metal.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000074 /* libggml-metal.a */; };
 		A1B2C3D4E5F60000000085 /* libggml-blas.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000075 /* libggml-blas.a */; };
+		A1B2C3D4E5F60000000087 /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000086 /* DocumentPicker.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -63,6 +64,7 @@
 		A1B2C3D4E5F60000000073 /* libggml-cpu.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-cpu.a; path = vendor/llama-build/ggml/src/Release-iphoneos/libggml-cpu.a; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F60000000074 /* libggml-metal.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-metal.a; path = vendor/llama-build/ggml/src/ggml-metal/Release-iphoneos/libggml-metal.a; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F60000000075 /* libggml-blas.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-blas.a; path = vendor/llama-build/ggml/src/ggml-blas/Release-iphoneos/libggml-blas.a; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000086 /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DocumentPicker.swift; path = LocalLLM/Views/DocumentPicker.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -147,6 +149,7 @@
 				A1B2C3D4E5F60000000040 /* MessageBubble.swift */,
 				A1B2C3D4E5F60000000041 /* ModelPickerView.swift */,
 				A1B2C3D4E5F60000000042 /* SettingsView.swift */,
+				A1B2C3D4E5F60000000086 /* DocumentPicker.swift */,
 			);
 			path = LocalLLM/Views;
 			sourceTree = SOURCE_ROOT;
@@ -243,6 +246,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+				A1B2C3D4E5F60000000087 /* DocumentPicker.swift in Sources */,
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXResourcesBuildPhase section */
