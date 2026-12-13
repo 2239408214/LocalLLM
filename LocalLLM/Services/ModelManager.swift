@@ -17,6 +17,16 @@ final class ModelManager {
     private let defaults: UserDefaults
     private static let catalogKey = "models.catalog.v2"
 
+    /// 内置微型测试模型下载地址。
+    static let builtinModelURL = "https://modelscope.cn/models/second-state/Qwen2.5-0.5B-Instruct-GGUF/resolve/master/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf"
+    static let builtinModelName = "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf"
+
+    /// 下载状态（供 UI 显示进度）。
+    var isDownloading: Bool = false
+    var downloadProgress: Double = 0
+    var downloadStatus: String?
+
+    private var downloadTask: URLSessionDownloadTask?
     private let logger = Logger(subsystem: "com.local.llm", category: "ModelManager")
 
     init(defaults: UserDefaults = .standard) {
@@ -75,6 +85,111 @@ final class ModelManager {
         scanModelsDirectory()
         statusMessage = "已刷新，发现 \(models.count) 个模型"
     }
+
+    // MARK: - 内置模型下载
+
+    /// 下载内置的 Qwen2.5-0.5B Q4_K_M 到 Documents/models。
+    /// URLSessionDownloadTask 直接写入临时文件，完成后移动到 models 目录。
+    func downloadBuiltinModel() {
+        guard !isDownloading else { return }
+        guard let url = URL(string: Self.builtinModelURL) else {
+            errorMessage = "内置下载地址无效"
+            return
+        }
+        // 已下载过则直接提示
+        let dest = Self.modelsDirectory().appendingPathComponent(Self.builtinModelName)
+        if FileManager.default.fileExists(atPath: dest.path) {
+            statusMessage = "模型已存在，无需重复下载"
+            scanModelsDirectory()
+            return
+        }
+
+        isDownloading = true
+        downloadProgress = 0
+        downloadStatus = "开始下载 Qwen2.5-0.5B（约 379MB）…"
+        errorMessage = nil
+        logger.info("开始下载内置模型: \(Self.builtinModelURL, privacy: .public)")
+
+        let session = URLSession(configuration: .default, delegate: DownloadDelegate(self), delegateQueue: nil)
+        downloadTask = session.downloadTask(with: url) { [weak self] tempURL, response, error in
+            guard let self else { return }
+            Task { @MainActor in
+                self.isDownloading = false
+                if let error {
+                    self.errorMessage = "下载失败：\(error.localizedDescription)"
+                    self.downloadStatus = nil
+                    self.logger.error("下载失败: \(error.localizedDescription, privacy: .public)")
+                    return
+                }
+                guard let tempURL else {
+                    self.errorMessage = "下载失败：无临时文件"
+                    self.downloadStatus = nil
+                    return
+                }
+                // 校验 HTTP 状态
+                if let http = response as? HTTPURLResponse, http.statusCode != 200 {
+                    self.errorMessage = "下载失败：HTTP \(http.statusCode)"
+                    self.downloadStatus = nil
+                    return
+                }
+                // 移动到 models 目录
+                do {
+                    if FileManager.default.fileExists(atPath: dest.path) {
+                        try FileManager.default.removeItem(at: dest)
+                    }
+                    try FileManager.default.moveItem(at: tempURL, to: dest)
+                    let size = (try? dest.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+                    self.logger.info("下载完成，大小=\(size)")
+                    self.statusMessage = "下载完成：\(Self.builtinModelName)（\(Self.formatSize(size))）"
+                    self.downloadStatus = nil
+                    self.downloadProgress = 1
+                    self.scanModelsDirectory()
+                } catch {
+                    self.errorMessage = "保存失败：\(error.localizedDescription)"
+                    self.downloadStatus = nil
+                }
+            }
+        }
+        downloadTask?.resume()
+    }
+
+    /// 取消下载。
+    func cancelDownload() {
+        downloadTask?.cancel()
+        downloadTask = nil
+        isDownloading = false
+        downloadStatus = "下载已取消"
+    }
+}
+
+/// URLSession 下载进度回调（@unchecked Sendable 因为回调在 URLSession 队列）。
+private final class DownloadDelegate: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
+    weak var manager: ModelManager?
+    init(_ manager: ModelManager) { self.manager = manager }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                    didWriteData bytesWritten: Int64, totalBytesWritten: Int64,
+                    totalBytesExpectedToWrite: Int64) {
+        let progress = totalBytesExpectedToWrite > 0
+            ? Double(totalBytesWritten) / Double(totalBytesExpectedToWrite) : 0
+        let written = Double(totalBytesWritten) / 1024 / 1024
+        let total = totalBytesExpectedToWrite > 0 ? Double(totalBytesExpectedToWrite) / 1024 / 1024 : 0
+        Task { @MainActor [weak self] in
+            self?.manager?.downloadProgress = progress
+            self?.manager?.downloadStatus = String(format: "下载中 %.1f / %.1f MB（%.0f%%）", written, total, progress * 100)
+        }
+    }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                    didFinishDownloadingTo location: URL) {
+        // 实际移动在 completion handler 里做
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    didCompleteWithError error: Error?) {}
+}
+
+extension ModelManager {
 
     var selectedModel: LocalModel? {
         guard let id = selectedModelID else { return nil }
