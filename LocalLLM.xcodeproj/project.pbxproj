@@ -182,8 +182,8 @@
 				A1B2C3D4E5F60000000088 /* LlamaBridge.mm */,
 				A1B2C3D4E5F6000000008A /* LocalLLMRunner.swift */,
 			);
-			path = LocalLLM/Services/Runner;
-			sourceTree = SOURCE_ROOT;
+			name = Runner;
+			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
