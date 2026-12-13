@@ -21,7 +21,59 @@ final class ModelManager {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        // 启动即创建 Documents/models 目录（供用户在"文件"App 手动放模型）
+        _ = Self.modelsDirectory()
         restoreCatalog()
+        // 扫描目录里已有的 .gguf（含用户手动放入的）
+        scanModelsDirectory()
+    }
+
+    /// 扫描 Documents/models 里的所有 .gguf，同步到 models 列表。
+    /// 用户在"文件"App 手动放入模型后，重启 App 或调用本方法即可识别。
+    func scanModelsDirectory() {
+        let dir = Self.modelsDirectory()
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: dir, includingPropertiesForKeys: [.fileSizeKey], options: [.skipsHiddenFiles]))
+            ?? []
+        var found: [LocalModel] = []
+        for url in files where url.pathExtension.lowercased() == "gguf" {
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+            // 用路径做稳定 id，保证重启后 id 不变
+            let stableID = Self.stableID(forPath: url.path)
+            found.append(LocalModel(id: stableID, name: url.lastPathComponent, url: url,
+                                     size: size, fileExtension: "gguf",
+                                     importedAt: FileManager.default.fileExists(atPath: url.path)
+                                        ? (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? Date()
+                                        : Date()))
+        }
+        found.sort { $0.name < $1.name }
+        models = found
+        if let sel = selectedModelID, !models.contains(where: { $0.id == sel }) {
+            selectedModelID = models.first?.id
+        }
+        if selectedModelID == nil { selectedModelID = models.first?.id }
+        saveCatalog()
+        logger.info("扫描 models 目录，发现 \(found.count) 个 gguf")
+        if !found.isEmpty {
+            statusMessage = "发现 \(found.count) 个模型，选择后即可加载"
+        }
+    }
+
+    /// 用路径生成稳定 UUID（同一路径始终同一 id）。
+    private static func stableID(forPath path: String) -> UUID {
+        let key = "models.stableid.\(path)"
+        if let saved = UserDefaults.standard.string(forKey: key), let uuid = UUID(uuidString: saved) {
+            return uuid
+        }
+        let uuid = UUID()
+        UserDefaults.standard.set(uuid.uuidString, forKey: key)
+        return uuid
+    }
+
+    /// 供 UI「刷新」按钮调用。
+    func refresh() {
+        scanModelsDirectory()
+        statusMessage = "已刷新，发现 \(models.count) 个模型"
     }
 
     var selectedModel: LocalModel? {
