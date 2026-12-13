@@ -331,8 +331,8 @@
 		A1B2C3D4E5F6000000000A = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A1B2C3D4E5F6000000000B /* Debug */,
-				A1B2C3D4E5F6000000000C /* Release */,
+				A1B2C3D4E5F6000000000D /* Debug */,
+				A1B2C3D4E5F6000000000E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
