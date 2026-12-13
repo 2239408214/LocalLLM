@@ -41,7 +41,28 @@ struct ModelPickerView: View {
                     }
                 }
 
-                Section("模型目录（手动放 .gguf 到这里）") {
+                Section("内置微型模型（一键下载）") {
+                    if deps.modelManager.isDownloading {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(deps.modelManager.downloadStatus ?? "下载中…")
+                                .font(.caption)
+                            ProgressView(value: deps.modelManager.downloadProgress)
+                            Button("取消下载", role: .destructive) {
+                                deps.modelManager.cancelDownload()
+                            }.font(.caption)
+                        }
+                    } else {
+                        Button {
+                            deps.modelManager.downloadBuiltinModel()
+                        } label: {
+                            Label("下载 Qwen2.5-0.5B Q4_K_M（约 379MB）", systemImage: "arrow.down.circle")
+                        }
+                    }
+                    Text("内置 ModelScope 测试模型，下载到 App 的 models 目录，完成后自动识别。")
+                        .font(.caption2).foregroundStyle(.tertiary)
+                }
+
+                Section("模型目录（也可手动放 .gguf）") {
                     Text(modelsDir)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
@@ -51,7 +72,7 @@ struct ModelPickerView: View {
                     } label: {
                         Label("刷新模型列表", systemImage: "arrow.clockwise")
                     }
-                    Text("把 .gguf 放进上面的目录后，点刷新即可识别。目录由 App 自动创建，可通过「文件」App 或电脑 Finder/iTunes 的文件共享访问。")
+                    Text("把 .gguf 放进上面的目录后，点刷新即可识别。")
                         .font(.caption2).foregroundStyle(.tertiary)
                 }
 
