@@ -3,11 +3,14 @@ import SwiftData
 
 @main
 struct LocalLLMApp: App {
+    // 统一持有依赖，注入到环境。
+    @State private var dependencies = AppDependencies()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(dependencies)
         }
-        // ModelContainer 配置：注册三个模型，数据持久化到 App 沙盒。
         .modelContainer(for: [
             Conversation.self,
             ChatMessage.self,
