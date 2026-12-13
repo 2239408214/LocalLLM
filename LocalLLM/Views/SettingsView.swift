@@ -39,6 +39,18 @@ struct SettingsView: View {
                         in: 0...100, step: 1)
             }
 
+            Section("插件") {
+                Toggle("破甲插件", isOn: .init(
+                    get: { settings.breakArmorEnabled },
+                    set: { settings.setBreakArmorEnabled($0) }
+                ))
+                Text(settings.breakArmorEnabled
+                     ? "破甲插件已开启"
+                     : "破甲插件已关闭")
+                    .font(.caption)
+                    .foregroundStyle(settings.breakArmorEnabled ? .green : .secondary)
+            }
+
             Section("说明") {
                 Text("参数自动保存到本机，每次生成时读取。范围：contextLength 512–8192，maxTokens 1–2048，temperature 0–2，topP 0–1，gpuLayers 0–100。")
                     .font(.caption).foregroundStyle(.secondary)
