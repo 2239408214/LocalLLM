@@ -64,6 +64,11 @@ final class LlamaService: LLMService, @unchecked Sendable {
         let text: String?
         let error: String?
         let diagnostics: String
+        init(text: String?, error: String?, diagnostics: String) {
+            self.text = text
+            self.error = error
+            self.diagnostics = diagnostics
+        }
     }
 
     func generateDetailed(
