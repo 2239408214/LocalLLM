@@ -81,20 +81,20 @@ final class LlamaService: LLMService, @unchecked Sendable {
         generating = true
         let outcome: GenerateOutcome = await withCheckedContinuation { (c: CheckedContinuation<GenerateOutcome, Never>) in
             queue.async {
-                var err: NSError?
-                let result = self.bridge.generate(withPrompt: prompt,
-                    maxTokens: Int32(parameters.maxTokens),
-                    temperature: Float(parameters.temperature),
-                    topP: Float(parameters.topP),
-                    onToken: { token in onToken(token) },
-                    cancelCheck: { !self.generating },
-                    error: &err)
-                let diag = self.bridge.lastDiagnostics
-                if let err {
-                    c.resume(returning: GenerateOutcome(text: result, error: err.localizedDescription, diagnostics: diag))
-                } else {
-                    c.resume(returning: GenerateOutcome(text: result, error: nil, diagnostics: diag))
+                var resultText: String?
+                var errMsg: String?
+                do {
+                    resultText = try self.bridge.generate(withPrompt: prompt,
+                        maxTokens: Int32(parameters.maxTokens),
+                        temperature: Float(parameters.temperature),
+                        topP: Float(parameters.topP),
+                        onToken: { token in onToken(token) },
+                        cancelCheck: { !self.generating })
+                } catch {
+                    errMsg = error.localizedDescription
                 }
+                let diag = self.bridge.lastDiagnostics
+                c.resume(returning: GenerateOutcome(text: resultText, error: errMsg, diagnostics: diag))
             }
         }
         generating = false
