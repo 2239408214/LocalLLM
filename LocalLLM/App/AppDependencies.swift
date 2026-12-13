@@ -6,7 +6,10 @@ import Observation
 @MainActor
 @Observable
 final class AppDependencies {
-    var useMock: Bool = true
+    /// 推理模式持久化：切到真实后重启App仍保持，默认Mock。
+    var useMock: Bool = UserDefaults.standard.object(forKey: "app.useMock") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(useMock, forKey: "app.useMock") }
+    }
     let modelManager: ModelManager
     let settings: SettingsStore
 
