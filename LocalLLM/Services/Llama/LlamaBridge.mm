@@ -233,6 +233,22 @@ static struct llama_batch makeBatch(const std::vector<llama_token> &tokens, int3
     for (int i = 0; i < maxTokens; i++) {
         if (cancelCheck && cancelCheck()) { [self log:diag fmt:@"取消 at i=%d", i]; break; }
 
+        // ===== 诊断：全量重算模式 =====
+        // 每步清空 KV cache，把 prompt + 所有已生成 token 一次性完整 forward。
+        // 不依赖增量 KV cache / llama_batch_get_one 的自动 pos 跟踪。
+        // 若这样输出通顺 => 确认是增量缓存 bug；若仍乱码 => 库/权重问题。
+        llama_memory_clear(llama_get_memory(_ctx), true);
+        std::vector<llama_token> full = tokens;
+        full.insert(full.end(), generated.begin(), generated.end());
+        if ((int32_t)full.size() > (int32_t)llama_n_ctx(_ctx)) {
+            [self log:diag fmt:@"上下文溢出：full=%zu > n_ctx=%u", full.size(), llama_n_ctx(_ctx)]; break;
+        }
+        struct llama_batch fbatch = llama_batch_get_one(full.data(), (int32_t)full.size());
+        int32_t fdec = llama_decode(_ctx, fbatch);
+        llama_synchronize(_ctx);
+        if (i < 3) [self log:diag fmt:@"FULL decode i=%d n=%zu -> %d", i, full.size(), fdec];
+        if (fdec < 0) { [self log:diag fmt:@"FULL decode FAILED at i=%d", i]; break; }
+
         // 采样前打印 top5 logits 诊断——确认 forward 输出是否正常
         if (i < 5) {
             const float *logits = llama_get_logits_ith(_ctx, -1);
@@ -282,13 +298,7 @@ static struct llama_batch makeBatch(const std::vector<llama_token> &tokens, int3
         // 流式：对本 token 直接 to_piece special=false
         if (pn > 0 && ptxt && onToken) onToken(ptxt);
 
-        // 用官方 batch helper：pos 由 llama_decode 自动跟踪（-1 表示续接）
-        llama_token nextTok = id;
-        struct llama_batch nb = llama_batch_get_one(&nextTok, 1);
-        int32_t dec = llama_decode(_ctx, nb);
-        if (i < 3) [self log:diag fmt:@"decode gen i=%d -> %d", i, dec];
-        if (dec < 0) { [self log:diag fmt:@"生成 decode 失败 at i=%d", i]; break; }
-        if (i >= (int32_t)llama_n_ctx(_ctx)) { [self log:diag fmt:@"上下文溢出 at i=%d", i]; break; }
+        // 全量重算模式下，这里不再做增量 decode（下一步循环开头会整体重算）。
     }
 
     // 5) 统一 detokenize 得到干净文本
