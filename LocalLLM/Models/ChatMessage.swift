@@ -4,13 +4,13 @@ import SwiftData
 @Model
 final class ChatMessage {
     var id: UUID
-    var role: String          // "system" / "user" / "assistant" / "tool"
+    var role: String          // "user" / "assistant"
     var content: String
     var createdAt: Date
     var tokenCount: Int
     var elapsed: Double
 
-    // 反向关系，由 Conversation.messages 的 inverse 指定，无需手动赋值。
+    // 由 Conversation.messages 的 inverse 指定，建立关系以支持级联删除。
     var conversation: Conversation?
 
     init(
