@@ -7,13 +7,13 @@ targets:
     platform: iOS
     deploymentTarget: "17.0"
     sources:
-      - App/LocalLLMApp.swift
-      - Models/Conversation.swift
-      - Models/ChatMessage.swift
-      - Models/ModelInfo.swift
-      - Views/ContentView.swift
-      - Views/ConversationListView.swift
-      - Views/ChatView.swift
+      - LocalLLM/App/LocalLLMApp.swift
+      - LocalLLM/Models/Conversation.swift
+      - LocalLLM/Models/ChatMessage.swift
+      - LocalLLM/Models/ModelInfo.swift
+      - LocalLLM/Views/ContentView.swift
+      - LocalLLM/Views/ConversationListView.swift
+      - LocalLLM/Views/ChatView.swift
     settings:
       configs:
         Release:
