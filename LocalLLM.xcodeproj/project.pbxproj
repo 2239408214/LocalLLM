@@ -23,17 +23,17 @@
 		A1B2C3D4E5F6000000005D /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000003D /* ChatView.swift */; };
 		A1B2C3D4E5F6000000005E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000003E /* ContentView.swift */; };
 		A1B2C3D4E5F6000000005F /* ConversationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000003F /* ConversationListView.swift */; };
-		A1B2C3D4E5F60000000060 /* MessageBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000040 /* MessageBubble.swift */; };
-		A1B2C3D4E5F60000000061 /* ModelPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000041 /* ModelPickerView.swift */; };
-		A1B2C3D4E5F60000000062 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000042 /* SettingsView.swift */; };
-		A1B2C3D4E5F60000000063 /* LlamaBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000043 /* LlamaBridge.mm */; };
+		A1B2C3D4E5F60000000060 /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000040 /* DocumentPicker.swift */; };
+		A1B2C3D4E5F60000000061 /* MessageBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000041 /* MessageBubble.swift */; };
+		A1B2C3D4E5F60000000062 /* ModelPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000042 /* ModelPickerView.swift */; };
+		A1B2C3D4E5F60000000063 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000043 /* SettingsView.swift */; };
+		A1B2C3D4E5F60000000064 /* LlamaBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000044 /* LlamaBridge.mm */; };
 		A1B2C3D4E5F60000000080 /* libllama.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000070 /* libllama.a */; };
 		A1B2C3D4E5F60000000081 /* libggml.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000071 /* libggml.a */; };
 		A1B2C3D4E5F60000000082 /* libggml-base.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000072 /* libggml-base.a */; };
 		A1B2C3D4E5F60000000083 /* libggml-cpu.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000073 /* libggml-cpu.a */; };
 		A1B2C3D4E5F60000000084 /* libggml-metal.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000074 /* libggml-metal.a */; };
 		A1B2C3D4E5F60000000085 /* libggml-blas.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000075 /* libggml-blas.a */; };
-		A1B2C3D4E5F60000000087 /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000086 /* DocumentPicker.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -54,17 +54,17 @@
 		A1B2C3D4E5F6000000003D /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChatView.swift; path = LocalLLM/Views/ChatView.swift; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F6000000003E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ContentView.swift; path = LocalLLM/Views/ContentView.swift; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F6000000003F /* ConversationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ConversationListView.swift; path = LocalLLM/Views/ConversationListView.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000040 /* MessageBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MessageBubble.swift; path = LocalLLM/Views/MessageBubble.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000041 /* ModelPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ModelPickerView.swift; path = LocalLLM/Views/ModelPickerView.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000042 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsView.swift; path = LocalLLM/Views/SettingsView.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000043 /* LlamaBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = LlamaBridge.mm; path = LocalLLM/Services/Llama/LlamaBridge.mm; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000040 /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DocumentPicker.swift; path = LocalLLM/Views/DocumentPicker.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000041 /* MessageBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MessageBubble.swift; path = LocalLLM/Views/MessageBubble.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000042 /* ModelPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ModelPickerView.swift; path = LocalLLM/Views/ModelPickerView.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000043 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsView.swift; path = LocalLLM/Views/SettingsView.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000044 /* LlamaBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = LlamaBridge.mm; path = LocalLLM/Services/Llama/LlamaBridge.mm; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F60000000070 /* libllama.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libllama.a; path = vendor/llama-build/src/Release-iphoneos/libllama.a; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F60000000071 /* libggml.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml.a; path = vendor/llama-build/ggml/src/Release-iphoneos/libggml.a; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F60000000072 /* libggml-base.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-base.a; path = vendor/llama-build/ggml/src/Release-iphoneos/libggml-base.a; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F60000000073 /* libggml-cpu.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-cpu.a; path = vendor/llama-build/ggml/src/Release-iphoneos/libggml-cpu.a; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F60000000074 /* libggml-metal.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-metal.a; path = vendor/llama-build/ggml/src/ggml-metal/Release-iphoneos/libggml-metal.a; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F60000000075 /* libggml-blas.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-blas.a; path = vendor/llama-build/ggml/src/ggml-blas/Release-iphoneos/libggml-blas.a; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000086 /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DocumentPicker.swift; path = LocalLLM/Views/DocumentPicker.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,8 +74,7 @@
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXFrameworksBuildPhase section */
+		};/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		A1B2C3D4E5F60000000002 = {
@@ -146,10 +145,10 @@
 				A1B2C3D4E5F6000000003D /* ChatView.swift */,
 				A1B2C3D4E5F6000000003E /* ContentView.swift */,
 				A1B2C3D4E5F6000000003F /* ConversationListView.swift */,
-				A1B2C3D4E5F60000000040 /* MessageBubble.swift */,
-				A1B2C3D4E5F60000000041 /* ModelPickerView.swift */,
-				A1B2C3D4E5F60000000042 /* SettingsView.swift */,
-				A1B2C3D4E5F60000000086 /* DocumentPicker.swift */,
+				A1B2C3D4E5F60000000040 /* DocumentPicker.swift */,
+				A1B2C3D4E5F60000000041 /* MessageBubble.swift */,
+				A1B2C3D4E5F60000000042 /* ModelPickerView.swift */,
+				A1B2C3D4E5F60000000043 /* SettingsView.swift */,
 			);
 			path = LocalLLM/Views;
 			sourceTree = SOURCE_ROOT;
@@ -157,7 +156,7 @@
 		A1B2C3D4E5F60000000015 /* Llama */ = {
 			isa = PBXGroup;
 			children = (
-				A1B2C3D4E5F60000000043 /* LlamaBridge.mm */,
+				A1B2C3D4E5F60000000044 /* LlamaBridge.mm */,
 			);
 			path = LocalLLM/Services/Llama;
 			sourceTree = SOURCE_ROOT;
@@ -239,14 +238,14 @@
 				A1B2C3D4E5F6000000005D /* ChatView.swift in Sources */,
 				A1B2C3D4E5F6000000005E /* ContentView.swift in Sources */,
 				A1B2C3D4E5F6000000005F /* ConversationListView.swift in Sources */,
-				A1B2C3D4E5F60000000060 /* MessageBubble.swift in Sources */,
-				A1B2C3D4E5F60000000061 /* ModelPickerView.swift in Sources */,
-				A1B2C3D4E5F60000000062 /* SettingsView.swift in Sources */,
-				A1B2C3D4E5F60000000063 /* LlamaBridge.mm in Sources */,
+				A1B2C3D4E5F60000000060 /* DocumentPicker.swift in Sources */,
+				A1B2C3D4E5F60000000061 /* MessageBubble.swift in Sources */,
+				A1B2C3D4E5F60000000062 /* ModelPickerView.swift in Sources */,
+				A1B2C3D4E5F60000000063 /* SettingsView.swift in Sources */,
+				A1B2C3D4E5F60000000064 /* LlamaBridge.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-				A1B2C3D4E5F60000000087 /* DocumentPicker.swift in Sources */,
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXResourcesBuildPhase section */
@@ -374,15 +373,8 @@
 					"$(inherited)",
 				);
 				OTHER_LDFLAGS = (
-					"$(SRCROOT)/vendor/llama-build/src/Release-iphoneos/libllama.a",
-					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml.a",
-					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml-base.a",
-					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml-cpu.a",
-					"$(SRCROOT)/vendor/llama-build/ggml/src/ggml-metal/Release-iphoneos/libggml-metal.a",
-					"$(SRCROOT)/vendor/llama-build/ggml/src/ggml-blas/Release-iphoneos/libggml-blas.a",
 					"-lc++",
 					"-framework Foundation",
-					"-framework Accelerate",
 					"$(inherited)",
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
