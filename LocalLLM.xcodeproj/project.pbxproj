@@ -70,12 +70,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A1B2C3D4E5F60000000080 /* libllama.a in Frameworks */,
-				A1B2C3D4E5F60000000081 /* libggml.a in Frameworks */,
-				A1B2C3D4E5F60000000082 /* libggml-base.a in Frameworks */,
-				A1B2C3D4E5F60000000083 /* libggml-cpu.a in Frameworks */,
-				A1B2C3D4E5F60000000084 /* libggml-metal.a in Frameworks */,
-				A1B2C3D4E5F60000000085 /* libggml-blas.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -327,6 +321,12 @@
 					"$(inherited)",
 				);
 				OTHER_LDFLAGS = (
+					"$(SRCROOT)/vendor/llama-build/src/Release-iphoneos/libllama.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml-base.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml-cpu.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/ggml-metal/Release-iphoneos/libggml-metal.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/ggml-blas/Release-iphoneos/libggml-blas.a",
 					"-lc++",
 					"-framework Foundation",
 					"$(inherited)",
@@ -369,6 +369,12 @@
 					"$(inherited)",
 				);
 				OTHER_LDFLAGS = (
+					"$(SRCROOT)/vendor/llama-build/src/Release-iphoneos/libllama.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml-base.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml-cpu.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/ggml-metal/Release-iphoneos/libggml-metal.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/ggml-blas/Release-iphoneos/libggml-blas.a",
 					"-lc++",
 					"-framework Foundation",
 					"$(inherited)",
