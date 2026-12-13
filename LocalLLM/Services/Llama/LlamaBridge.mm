@@ -1,4 +1,4 @@
-#import "LlamaBridge.h"
+#import "../Llama/LlamaBridge.h"   // 旧实现（LegacyLlamaBridge），显式路径避免与 Runner 新桥接混淆
 #import "llama.h"
 #include <cstring>
 #include <cstdarg>
@@ -10,7 +10,7 @@
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 
-@interface LlamaBridge () {
+@interface LegacyLlamaBridge () {
     struct llama_model * _model;
     struct llama_context * _ctx;
     struct llama_sampler * _sampler;
@@ -20,7 +20,7 @@
 }
 @end
 
-@implementation LlamaBridge
+@implementation LegacyLlamaBridge
 
 - (instancetype)init {
     if (self = [super init]) {
