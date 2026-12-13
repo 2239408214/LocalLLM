@@ -19,12 +19,17 @@ final class LlamaService: LLMService, @unchecked Sendable {
         set { lock.lock(); _generating = newValue; lock.unlock() }
     }
 
+    /// 调试固定参数：CPU、ctx=1024、gpuLayers=0。
+    private let debugContextLength: Int32 = 1024
+    private let debugRepetitionPenalty: Float = 1.1
+
     func load(model url: URL, parameters: GenerationParameters) async throws {
         try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
             queue.async {
                 do {
+                    // 调试版：强制 CPU + ctx=1024
                     try self.bridge.loadModel(atPath: url.path,
-                        contextLength: Int32(parameters.contextLength), gpuLayers: 0)
+                        contextLength: self.debugContextLength, gpuLayers: 0)
                     self.isLoaded = true
                     self.currentModelURL = url
                     c.resume()
@@ -89,10 +94,12 @@ final class LlamaService: LLMService, @unchecked Sendable {
                 var resultText: String?
                 var errMsg: String?
                 do {
+                    // 调试固定参数：maxTokens=64, temp=0.1, topP=1.0, repPen=1.1
                     resultText = try self.bridge.generate(withPrompt: prompt,
-                        maxTokens: Int32(parameters.maxTokens),
-                        temperature: Float(parameters.temperature),
-                        topP: Float(parameters.topP),
+                        maxTokens: 64,
+                        temperature: 0.1,
+                        topP: 1.0,
+                        repetitionPenalty: self.debugRepetitionPenalty,
                         onToken: { token in onToken(token) },
                         cancelCheck: { !self.generating })
                 } catch {
@@ -124,6 +131,29 @@ final class LlamaService: LLMService, @unchecked Sendable {
         let elapsed = max(Date().timeIntervalSince(start), 0.001)
         return GenerationResult(text: text, tokenCount: text.count,
                                 elapsed: elapsed, tokensPerSecond: Double(text.count)/elapsed)
+    }
+
+    /// 调试：用硬编码 Qwen prompt 跑一次，返回结果与诊断（绕过 chat template）。
+    func debugHardcoded() async -> GenerateOutcome {
+        guard isLoaded else { return GenerateOutcome(text: nil, error: "模型未加载", diagnostics: "模型未加载") }
+        generating = true
+        let outcome: GenerateOutcome = await withCheckedContinuation { (c: CheckedContinuation<GenerateOutcome, Never>) in
+            queue.async {
+                var resultText: String?
+                var errMsg: String?
+                do {
+                    resultText = try self.bridge.generateHardcodedPrompt(64,
+                        temperature: 0.1, topP: 1.0,
+                        repetitionPenalty: self.debugRepetitionPenalty,
+                        onToken: { _ in },
+                        cancelCheck: { !self.generating })
+                } catch { errMsg = error.localizedDescription }
+                c.resume(returning: GenerateOutcome(text: resultText, error: errMsg,
+                                                    diagnostics: self.bridge.lastDiagnostics ?? ""))
+            }
+        }
+        generating = false
+        return outcome
     }
 
     func stopGenerate() { generating = false }
