@@ -20,9 +20,19 @@
                                  maxTokens:(int32_t)maxTokens
                                temperature:(float)temperature
                                        topP:(float)topP
+                           repetitionPenalty:(float)repetitionPenalty
                                    onToken:(void (^_Nonnull)(NSString * _Nonnull token))onToken
                                cancelCheck:(BOOL (^_Nonnull)(void))cancelCheck
                                      error:(NSError **)error;
+
+/// 调试：用硬编码 Qwen prompt 生成（绕过 chat template），返回诊断日志。
+- (nullable NSString *)generateHardcodedPrompt:(int32_t)maxTokens
+                              temperature:(float)temperature
+                                      topP:(float)topP
+                          repetitionPenalty:(float)repetitionPenalty
+                                  onToken:(void (^_Nonnull)(NSString *))onToken
+                              cancelCheck:(BOOL (^_Nonnull)(void))cancelCheck
+                                    error:(NSError **)error;
 
 - (void)unload;
 @property (nonatomic, readonly) BOOL isLoaded;
