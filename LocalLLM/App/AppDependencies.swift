@@ -1,22 +1,36 @@
 import Foundation
 import Observation
 
-/// 依赖注入容器：LLMService / ModelManager / SettingsStore 由 App 统一持有并向下注入。
-/// 不把 LLMService 放进 SwiftData。切到真实推理时只替换 llmService 的实现。
+/// 依赖注入容器：持有 Mock 与 Llama 两个服务，通过 useMock 切换。
+/// LLMService 不放进 SwiftData。出问题可一键切回 Mock（回滚开关）。
 @MainActor
 @Observable
 final class AppDependencies {
-    var llmService: any LLMService
+    var useMock: Bool = true
     let modelManager: ModelManager
     let settings: SettingsStore
 
-    init(
-        llmService: any LLMService = MockLLMService(),
-        modelManager: ModelManager = ModelManager(),
-        settings: SettingsStore = SettingsStore()
-    ) {
-        self.llmService = llmService
+    private let mock = MockLLMService()
+    private let llama = LlamaService()
+
+    /// 当前生效的推理服务。
+    var llmService: any LLMService { useMock ? mock : llama }
+
+    /// 真实推理服务实例（模型页加载/卸载用）。
+    var llamaService: LlamaService { llama }
+
+    init(modelManager: ModelManager = ModelManager(),
+         settings: SettingsStore = SettingsStore()) {
         self.modelManager = modelManager
         self.settings = settings
     }
+
+    /// 切回 Mock 时卸载真实模型释放内存。
+    func switchToMock() {
+        useMock = true
+        Task { await llama.unload() }
+    }
+
+    /// 切到真实推理（需先在模型页加载模型）。
+    func switchToLlama() { useMock = false }
 }
