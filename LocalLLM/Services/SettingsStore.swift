@@ -2,24 +2,17 @@ import Foundation
 import Observation
 
 /// 生成参数存本地 UserDefaults，带范围校验；每次生成时读取。
+/// 注意：不要用 didSet 自赋值来 clamp。@Observable 会把 didSet 展开进 setter，
+/// didSet 里再给同一属性赋值会重新进入 setter，导致无限递归 → 栈溢出闪退。
+/// 因此属性用 private(set)，校验与持久化放到显式 setter 方法中。
 @MainActor
 @Observable
 final class SettingsStore {
-    var contextLength: Int {
-        didSet { contextLength = Self.clamp(contextLength, 512...8192); persist() }
-    }
-    var maxTokens: Int {
-        didSet { maxTokens = Self.clamp(maxTokens, 1...2048); persist() }
-    }
-    var temperature: Double {
-        didSet { temperature = Self.clamp(temperature, 0...2); persist() }
-    }
-    var topP: Double {
-        didSet { topP = Self.clamp(topP, 0...1); persist() }
-    }
-    var gpuLayers: Int {
-        didSet { gpuLayers = Self.clamp(gpuLayers, 0...100); persist() }
-    }
+    private(set) var contextLength: Int = 2048
+    private(set) var maxTokens: Int = 512
+    private(set) var temperature: Double = 0.6
+    private(set) var topP: Double = 0.9
+    private(set) var gpuLayers: Int = 99
 
     private let defaults: UserDefaults
 
@@ -32,6 +25,43 @@ final class SettingsStore {
         gpuLayers = Self.clamp(defaults.integer(forKey: Key.gpuLayers), 0...100, fallback: 99)
     }
 
+    // MARK: - 显式 setter：先 clamp 再持久化，不触发递归
+
+    func setContextLength(_ value: Int) {
+        let clamped = Self.clamp(value, 512...8192)
+        guard clamped != contextLength else { return }
+        contextLength = clamped
+        persist()
+    }
+
+    func setMaxTokens(_ value: Int) {
+        let clamped = Self.clamp(value, 1...2048)
+        guard clamped != maxTokens else { return }
+        maxTokens = clamped
+        persist()
+    }
+
+    func setTemperature(_ value: Double) {
+        let clamped = Self.clamp(value, 0...2)
+        guard clamped != temperature else { return }
+        temperature = clamped
+        persist()
+    }
+
+    func setTopP(_ value: Double) {
+        let clamped = Self.clamp(value, 0...1)
+        guard clamped != topP else { return }
+        topP = clamped
+        persist()
+    }
+
+    func setGpuLayers(_ value: Int) {
+        let clamped = Self.clamp(value, 0...100)
+        guard clamped != gpuLayers else { return }
+        gpuLayers = clamped
+        persist()
+    }
+
     var parameters: GenerationParameters {
         GenerationParameters(
             contextLength: contextLength,
@@ -42,7 +72,7 @@ final class SettingsStore {
         )
     }
 
-    /// 说明：UserDefaults 在首次未存值时 integer/double 返回 0，需用 fallback。
+    /// UserDefaults 首次未存值时 integer/double 返回 0，用 fallback 兜底。
     private static func clamp(_ value: Int, _ range: ClosedRange<Int>, fallback: Int? = nil) -> Int {
         if let fallback, value == 0 { return fallback }
         return min(max(value, range.lowerBound), range.upperBound)
