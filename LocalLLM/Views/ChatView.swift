@@ -73,6 +73,20 @@ struct ChatView: View {
                 }
             }
 
+            if let diag = vm.diagnosticsText, !diag.isEmpty {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("推理诊断日志（请截屏发我）").font(.caption.bold())
+                        Text(diag).font(.system(size: 10, design: .monospaced))
+                            .textSelection(.enabled)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(8)
+                }
+                .frame(maxHeight: 160)
+                .background(Color(uiColor: .systemGray6))
+            }
+
             messageList(with: vm)
             Divider()
             composer(with: vm)
