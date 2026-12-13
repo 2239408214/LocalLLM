@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// 模型页面：导入 .gguf、列表、选择、加载/卸载、状态与错误提示。
+/// 模型页面：服务切换（Mock/真实）、导入 .gguf、列表、选择、加载/卸载、状态与错误。
 struct ModelPickerView: View {
     @Environment(AppDependencies.self) private var deps
 
@@ -14,6 +14,32 @@ struct ModelPickerView: View {
 
     var body: some View {
         List {
+            Section("推理服务") {
+                Picker("模式", selection: Binding(
+                    get: { deps.useMock },
+                    set: { newValue in
+                        if newValue { deps.switchToMock() } else { deps.switchToLlama() }
+                    }
+                )) {
+                    Text("Mock（无模型可测试）").tag(true)
+                    Text("真实 llama.cpp").tag(false)
+                }
+                .pickerStyle(.segmented)
+
+                HStack {
+                    Text("加载状态")
+                    Spacer()
+                    Text(deps.llmService.isLoaded ? "已加载" : "未加载")
+                        .foregroundStyle(deps.llmService.isLoaded ? .green : .secondary)
+                }
+                HStack {
+                    Text("当前服务")
+                    Spacer()
+                    Text(deps.useMock ? "MockLLMService" : "LlamaService")
+                        .foregroundStyle(.secondary)
+                }
+            }
+
             Section {
                 Button { isImporterPresented = true } label: {
                     Label("导入模型（.gguf）", systemImage: "square.and.arrow.down")
@@ -35,25 +61,12 @@ struct ModelPickerView: View {
                 }
             }
 
-            Section("推理服务") {
-                HStack {
-                    Text("加载状态")
-                    Spacer()
-                    Text(deps.llmService.isLoaded ? "已加载" : "未加载")
-                        .foregroundStyle(deps.llmService.isLoaded ? .green : .secondary)
-                }
-                HStack {
-                    Text("服务类型")
-                    Spacer()
-                    Text(deps.llmService is MockLLMService ? "MockLLMService" : "未定义")
-                        .foregroundStyle(.secondary)
-                }
+            Section("说明") {
+                Text("真实模式需先导入 1.5B 级别小模型（如 Qwen 1.5B Q4_K_M），contextLength 2048、maxTokens 128。第一版用 CPU 后端，加载与生成需数秒。chat template 从模型读取，读不到会明确报错。")
+                    .font(.caption).foregroundStyle(.secondary)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { EditButton() }
-        }
         .safeAreaInset(edge: .top) {
             if let error = deps.modelManager.errorMessage {
                 Text(error).font(.caption).foregroundStyle(.white)
@@ -62,7 +75,13 @@ struct ModelPickerView: View {
             }
         }
         .overlay {
-            if isBusy { ProgressView().padding().background(.regularMaterial, in: Capsule()) }
+            if isBusy {
+                ZStack {
+                    Color.black.opacity(0.25).ignoresSafeArea()
+                    ProgressView("加载模型中…").padding()
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                }
+            }
         }
         .fileImporter(
             isPresented: $isImporterPresented,
@@ -100,7 +119,7 @@ struct ModelPickerView: View {
         .padding(.vertical, 4)
     }
 
-    /// 切换模型：先卸载旧模型，解析新模型安全作用域，再加载；结束释放作用域。
+    /// 切换模型：先卸载旧模型，解析安全作用域，按当前服务加载；真实模式检查 chat template。
     private func loadModel(_ model: LocalModel) {
         isBusy = true
         Task {
@@ -111,7 +130,20 @@ struct ModelPickerView: View {
             }
             defer { deps.modelManager.releaseAccess(for: url) }
             do {
-                try await deps.llmService.load(model: url, parameters: deps.settings.parameters)
+                if !deps.useMock {
+                    // 真实模式：加载后读取 chat template，读不到则明确报错并卸载。
+                    let llama = deps.llamaService
+                    try await llama.load(model: url, parameters: deps.settings.parameters)
+                    let template = await llama.chatTemplate()
+                    if template == nil {
+                        await llama.unload()
+                        deps.modelManager.errorMessage = "模型没有 chat template，无法用于对话（本版本不默认 ChatML）"
+                        isBusy = false
+                        return
+                    }
+                } else {
+                    try await deps.llmService.load(model: url, parameters: deps.settings.parameters)
+                }
                 deps.modelManager.selectedModelID = model.id
             } catch {
                 deps.modelManager.errorMessage = error.localizedDescription
