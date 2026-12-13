@@ -326,9 +326,9 @@
 					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml-base.a",
 					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml-cpu.a",
 					"$(SRCROOT)/vendor/llama-build/ggml/src/ggml-metal/Release-iphoneos/libggml-metal.a",
-					"$(SRCROOT)/vendor/llama-build/ggml/src/ggml-blas/Release-iphoneos/libggml-blas.a",
 					"-lc++",
 					"-framework Foundation",
+					"-framework Accelerate",
 					"$(inherited)",
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -374,9 +374,9 @@
 					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml-base.a",
 					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml-cpu.a",
 					"$(SRCROOT)/vendor/llama-build/ggml/src/ggml-metal/Release-iphoneos/libggml-metal.a",
-					"$(SRCROOT)/vendor/llama-build/ggml/src/ggml-blas/Release-iphoneos/libggml-blas.a",
 					"-lc++",
 					"-framework Foundation",
+					"-framework Accelerate",
 					"$(inherited)",
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
