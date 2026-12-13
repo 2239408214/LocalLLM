@@ -2,7 +2,10 @@ import Foundation
 import Observation
 
 /// 管理导入的本地模型：安全作用域、bookmark 持久化、选择状态。
-/// 不复制模型文件到 App 沙盒；只保存 URL 的 security-scoped bookmark。
+/// 不复制模型文件到 App 沙盒；只保存 URL 的 bookmark。
+/// iOS 说明：.withSecurityScope 仅 macOS 可用，故 bookmark 用空 options；
+/// .fileImporter 返回的安全作用域 URL 通过 startAccessingSecurityScopedResource() 获取访问权，
+/// 使用完毕 stopAccessingSecurityScopedResource() 释放；跨启动用 bookmark 重新解析路径。
 @MainActor
 @Observable
 final class ModelManager {
@@ -59,7 +62,7 @@ final class ModelManager {
 
         do {
             let data = try url.bookmarkData(
-                options: .withSecurityScope,
+                options: [],
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
             )
@@ -90,7 +93,7 @@ final class ModelManager {
             return nil
         }
         var stale = false
-        guard let url = try? URL(resolvingBookmarkData: data, options: .withSecurityScope,
+        guard let url = try? URL(resolvingBookmarkData: data, options: [],
                                  relativeTo: nil, bookmarkDataIsStale: &stale) else {
             errorMessage = "模型路径无法恢复，请重新导入"
             return nil
@@ -124,7 +127,7 @@ final class ModelManager {
         let dict = loadBookmarkDict()
         for (idString, data) in dict {
             var stale = false
-            guard let url = try? URL(resolvingBookmarkData: data, options: .withSecurityScope,
+            guard let url = try? URL(resolvingBookmarkData: data, options: [],
                                      relativeTo: nil, bookmarkDataIsStale: &stale) else { continue }
             let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
             let model = LocalModel(
