@@ -1,24 +1,27 @@
 import Foundation
 import Observation
+import os
 
-/// 管理导入的本地模型：安全作用域、bookmark 持久化、选择状态。
-/// 不复制模型文件到 App 沙盒；只保存 URL 的 bookmark。
-/// iOS 说明：.withSecurityScope 仅 macOS 可用，故 bookmark 用空 options；
-/// .fileImporter 返回的安全作用域 URL 通过 startAccessingSecurityScopedResource() 获取访问权，
-/// 使用完毕 stopAccessingSecurityScopedResource() 释放；跨启动用 bookmark 重新解析路径。
+/// 管理导入的本地模型。
+/// 策略：从 .fileImporter 拿到安全作用域 URL → 复制文件到 App 沙盒 Documents/models →
+/// 只保存沙盒内路径（不再依赖外部安全作用域 / bookmark）。
+/// 这样重启后文件一直在，也不受"文件"App 或 iCloud 位置影响。
 @MainActor
 @Observable
 final class ModelManager {
     private(set) var models: [LocalModel] = []
     var selectedModelID: UUID?
     var errorMessage: String?
+    var statusMessage: String?
 
     private let defaults: UserDefaults
-    private static let bookmarksKey = "models.bookmarks.v1"
+    private static let catalogKey = "models.catalog.v2"
+
+    private let logger = Logger(subsystem: "com.local.llm", category: "ModelManager")
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        restoreBookmarks()
+        restoreCatalog()
     }
 
     var selectedModel: LocalModel? {
@@ -26,120 +29,189 @@ final class ModelManager {
         return models.first { $0.id == id }
     }
 
-    /// 从 .fileImporter 获得 URL：开启安全作用域 → 校验 → 读取大小 → 去重 → 保存 bookmark。
-    func importModel(from url: URL) {
-        let didAccess = url.startAccessingSecurityScopedResource()
-        defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+    /// Documents/models 目录。
+    private static func modelsDirectory() -> URL {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let dir = docs.appendingPathComponent("models", isDirectory: true)
+        if !FileManager.default.fileExists(atPath: dir.path) {
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        }
+        return dir
+    }
 
+    // MARK: - 文件导入
+
+    /// 处理 .fileImporter 返回的 URL：开启安全作用域 → 校验 → 复制进沙盒 → 保存路径。
+    /// 全程有日志；成功/失败都写 statusMessage / errorMessage 供 UI 显示。
+    func handleSelectedFile(_ url: URL) {
+        logger.info("handleSelectedFile 开始: \(url.absoluteString, privacy: .public)")
+        statusMessage = "正在处理：\(url.lastPathComponent)"
+
+        let didAccess = url.startAccessingSecurityScopedResource()
+        logger.info("startAccessingSecurityScopedResource = \(didAccess, privacy: .public)")
+        defer {
+            if didAccess { url.stopAccessingSecurityScopedResource() }
+            logger.info("handleSelectedFile 结束，已释放安全作用域")
+        }
+
+        // 1. 文件是否存在 / 可读
         guard FileManager.default.fileExists(atPath: url.path) else {
-            errorMessage = "文件不存在，可能已被删除"
-            return
+            let msg = "文件不存在：\(url.path)"
+            logger.error("\(msg, privacy: .public)")
+            errorMessage = msg; statusMessage = nil; return
         }
         guard FileManager.default.isReadableFile(atPath: url.path) else {
-            errorMessage = "文件不可读"
-            return
+            let msg = "文件不可读：\(url.path)"
+            logger.error("\(msg, privacy: .public)")
+            errorMessage = msg; statusMessage = nil; return
         }
-        guard url.pathExtension.lowercased() == "gguf" else {
-            errorMessage = "文件格式不支持，请选择 .gguf"
-            return
+
+        // 2. 后缀校验（宽松：记录但不拦截，先看用户选的到底是不是 gguf）
+        let ext = url.pathExtension.lowercased()
+        logger.info("文件名=\(url.lastPathComponent, privacy: .public) 后缀=\(ext, privacy: .public)")
+        guard ext == "gguf" else {
+            let msg = "后缀不是 .gguf（实际是 .\(ext)），已取消导入"
+            logger.error("\(msg, privacy: .public)")
+            errorMessage = msg; statusMessage = nil; return
         }
-        // 重复导入：按路径去重。
-        if let existing = models.first(where: { $0.url.path == url.path }) {
-            selectedModelID = existing.id
-            errorMessage = nil
+
+        // 3. 读取源文件大小
+        let sourceSize = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+        logger.info("源文件大小=\(sourceSize) 字节")
+
+        // 4. 复制到 Documents/models（同名去重：已存在则复用）
+        let destDir = Self.modelsDirectory()
+        let destURL = destDir.appendingPathComponent(url.lastPathComponent)
+        logger.info("目标路径=\(destURL.path, privacy: .public)")
+
+        if FileManager.default.fileExists(atPath: destURL.path) {
+            let existingSize = (try? destURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+            logger.info("目标已存在，大小=\(existingSize)")
+            if existingSize == sourceSize && existingSize > 0 {
+                // 文件已完整复制过，复用
+                self.finishImport(name: url.lastPathComponent, url: destURL, size: existingSize)
+                return
+            } else {
+                // 大小不一致：删掉重拷
+                try? FileManager.default.removeItem(at: destURL)
+            }
+        }
+
+        // 5. 执行复制
+        do {
+            try FileManager.default.copyItem(at: url, to: destURL)
+            logger.info("复制完成")
+        } catch {
+            let msg = "复制失败：\(error.localizedDescription)"
+            logger.error("\(msg, privacy: .public)")
+            errorMessage = msg; statusMessage = nil; return
+        }
+
+        // 6. 校验复制后完整性（大小一致）
+        let copiedSize = (try? destURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+        logger.info("复制后大小=\(copiedSize) 字节，源文件=\(sourceSize)")
+        guard copiedSize == sourceSize && copiedSize > 0 else {
+            let msg = "复制不完整：源 \(sourceSize) 字节，目标 \(copiedSize) 字节"
+            logger.error("\(msg, privacy: .public)")
+            errorMessage = msg; statusMessage = nil
+            try? FileManager.default.removeItem(at: destURL)
             return
         }
 
-        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+        finishImport(name: url.lastPathComponent, url: destURL, size: copiedSize)
+    }
+
+    /// 完成导入：写入模型列表 + 目录索引，选中它，清空状态。
+    private func finishImport(name: String, url: URL, size: Int64) {
         let model = LocalModel(
             id: UUID(),
-            name: url.lastPathComponent,
+            name: name,
             url: url,
             size: size,
             fileExtension: url.pathExtension,
             importedAt: Date()
         )
-
-        do {
-            let data = try url.bookmarkData(
-                options: [],
-                includingResourceValuesForKeys: nil,
-                relativeTo: nil
-            )
-            var bookmarks = loadBookmarkDict()
-            bookmarks[model.id.uuidString] = data
-            try saveBookmarkDict(bookmarks)
+        if let idx = models.firstIndex(where: { $0.url.path == url.path }) {
+            models[idx] = model
+            selectedModelID = models[idx].id
+        } else {
             models.append(model)
             selectedModelID = model.id
-            errorMessage = nil
-        } catch {
-            errorMessage = "导入失败：\(error.localizedDescription)"
         }
+        saveCatalog()
+        errorMessage = nil
+        statusMessage = "导入成功：\(name)（\(Self.formatSize(size))）"
+        logger.info("导入成功: \(name, privacy: .public) size=\(size)")
     }
 
-    /// 删除模型记录（不删除磁盘文件）。
+    /// 兼容旧调用（loadModel 里没用，保留）。
+    func importModel(from url: URL) { handleSelectedFile(url) }
+
+    // MARK: - 删除 / 加载
+
+    /// 删除模型：同时删除沙盒里的文件。
     func removeModel(_ model: LocalModel) {
         models.removeAll { $0.id == model.id }
         if selectedModelID == model.id { selectedModelID = nil }
-        var bookmarks = loadBookmarkDict()
-        bookmarks.removeValue(forKey: model.id.uuidString)
-        try? saveBookmarkDict(bookmarks)
+        try? FileManager.default.removeItem(at: model.url)
+        saveCatalog()
+        logger.info("已删除模型: \(model.name, privacy: .public)")
     }
 
-    /// 加载前调用：解析 bookmark 并重新开启安全作用域；返回需要配对 stop 的 URL。
+    /// 复制进沙盒后，直接用本地文件路径访问（无需安全作用域）。
     func resolvedURL(for model: LocalModel) -> URL? {
-        guard let data = loadBookmarkDict()[model.id.uuidString] else {
-            errorMessage = "无法访问模型：缺少安全作用域记录，请重新导入"
-            return nil
-        }
-        var stale = false
-        guard let url = try? URL(resolvingBookmarkData: data, options: [],
-                                 relativeTo: nil, bookmarkDataIsStale: &stale) else {
-            errorMessage = "模型路径无法恢复，请重新导入"
-            return nil
-        }
-        guard url.startAccessingSecurityScopedResource() else {
-            errorMessage = "无法访问模型文件，请重新导入"
+        guard FileManager.default.fileExists(atPath: model.url.path) else {
+            errorMessage = "模型文件丢失：\(model.url.lastPathComponent)，请重新导入"
+            logger.error("模型文件丢失: \(model.url.path, privacy: .public)")
             return nil
         }
         errorMessage = nil
-        return url
+        return model.url
     }
 
-    /// 释放安全作用域。
-    func releaseAccess(for url: URL) {
-        url.stopAccessingSecurityScopedResource()
+    func releaseAccess(for url: URL) { /* 沙盒文件无需释放安全作用域 */ }
+
+    // MARK: - 持久化目录索引
+
+    /// 保存模型目录到 UserDefaults（只存路径/大小/名称，文件本身在 Documents/models）。
+    private func saveCatalog() {
+        let items = models.map { CatalogItem(id: $0.id, name: $0.name,
+                                              path: $0.url.path, size: $0.size,
+                                              ext: $0.fileExtension, importedAt: $0.importedAt) }
+        if let data = try? JSONEncoder().encode(items) {
+            defaults.set(data, forKey: Self.catalogKey)
+        }
     }
 
-    private func loadBookmarkDict() -> [String: Data] {
-        guard let data = defaults.data(forKey: Self.bookmarksKey),
-              let dict = try? JSONDecoder().decode([String: Data].self, from: data) else { return [:] }
-        return dict
-    }
-
-    private func saveBookmarkDict(_ dict: [String: Data]) throws {
-        let data = try JSONEncoder().encode(dict)
-        defaults.set(data, forKey: Self.bookmarksKey)
-    }
-
-    /// App 启动时用 bookmark 恢复模型列表；安全作用域需在使用时重新 resolve + startAccessing。
-    private func restoreBookmarks() {
-        let dict = loadBookmarkDict()
-        for (idString, data) in dict {
-            var stale = false
-            guard let url = try? URL(resolvingBookmarkData: data, options: [],
-                                     relativeTo: nil, bookmarkDataIsStale: &stale) else { continue }
+    /// App 启动恢复：读目录，校验文件仍在、大小一致。
+    private func restoreCatalog() {
+        guard let data = defaults.data(forKey: Self.catalogKey),
+              let items = try? JSONDecoder().decode([CatalogItem].self, from: data) else { return }
+        for item in items {
+            let url = URL(fileURLWithPath: item.path)
+            guard FileManager.default.fileExists(atPath: url.path) else {
+                logger.warning("启动时模型文件不存在: \(item.path, privacy: .public)")
+                continue
+            }
             let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
-            let model = LocalModel(
-                id: UUID(uuidString: idString) ?? UUID(),
-                name: url.lastPathComponent,
-                url: url,
-                size: size,
-                fileExtension: url.pathExtension,
-                importedAt: Date()
-            )
+            let model = LocalModel(id: item.id, name: item.name, url: url, size: size,
+                                   fileExtension: item.ext, importedAt: item.importedAt)
             models.append(model)
         }
         models.sort { $0.importedAt < $1.importedAt }
+        logger.info("启动恢复模型数=\(self.models.count)")
+    }
+
+    private struct CatalogItem: Codable {
+        let id: UUID
+        let name: String
+        let path: String
+        let size: Int64
+        let ext: String
+        let importedAt: Date
+    }
+
+    static func formatSize(_ bytes: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
     }
 }
