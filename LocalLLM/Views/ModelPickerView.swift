@@ -6,6 +6,7 @@ import os
 struct ModelPickerView: View {
     @Environment(AppDependencies.self) private var deps
     @State private var isBusy = false
+    @State private var debugOutput: String = ""
 
     private static let logger = Logger(subsystem: "com.local.llm", category: "ModelPickerView")
 
@@ -38,6 +39,18 @@ struct ModelPickerView: View {
                         Text("加载状态"); Spacer()
                         Text(deps.llmService.isLoaded ? "已加载" : "未加载")
                             .foregroundStyle(deps.llmService.isLoaded ? .green : .secondary)
+                    }
+                }
+
+                Section("调试：推理诊断（CPU / ctx=1024 / max=64 / temp=0.1 / topP=1.0 / rep=1.1）") {
+                    Button("测试1：模板 prompt 生成") { runDebug(hardcoded: false) }
+                    Button("测试2：硬编码 Qwen prompt（绕过模板）") { runDebug(hardcoded: true) }
+                    if !debugOutput.isEmpty {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("诊断日志（请截屏发我）").font(.caption.bold())
+                            Text(debugOutput).font(.system(size: 9, design: .monospaced))
+                                .textSelection(.enabled)
+                        }
                     }
                 }
 
@@ -124,6 +137,35 @@ struct ModelPickerView: View {
                     .disabled(!deps.llmService.isLoaded)
             }.font(.caption)
         }.padding(.vertical, 4)
+    }
+
+    private func runDebug(hardcoded: Bool) {
+        guard deps.llmService.isLoaded else {
+            debugOutput = "请先加载模型"
+            return
+        }
+        isBusy = true
+        debugOutput = "生成中…"
+        Task {
+            let llama = deps.llamaService
+            let outcome: LlamaService.GenerateOutcome
+            if hardcoded {
+                outcome = await llama.debugHardcoded()
+            } else {
+                outcome = await llama.generateDetailed(
+                    messages: [ChatMessage(role: "user", content: "你好，请用一句话介绍自己。")],
+                    parameters: deps.settings.parameters,
+                    onToken: { _ in })
+            }
+            await MainActor.run {
+                let header = hardcoded ? "=== 硬编码 prompt ===" : "=== 模板 prompt ==="
+                debugOutput = header + "\n" +
+                    (outcome.error.map { "错误：\($0)\n" } ?? "") +
+                    "输出：\(outcome.text ?? "(nil)")\n\n" +
+                    (outcome.diagnostics.isEmpty ? "(无诊断)" : outcome.diagnostics)
+                isBusy = false
+            }
+        }
     }
 
     private func loadModel(_ model: LocalModel) {
