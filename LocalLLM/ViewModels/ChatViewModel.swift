@@ -2,86 +2,153 @@ import Foundation
 import Observation
 import SwiftData
 
-/// 聊天页状态机：发送消息、本地保存、0.5 秒模拟回复、首条消息命名、错误显示。
-/// 不接入任何模型；数据库操作集中在此，不散落在 View 中。
+/// 聊天状态机：接入 LLMService，处理流式回调、取消、错误、落库。
+/// 数据库操作集中在 ViewModel；LLMService 等依赖由外部注入，不放进 SwiftData。
 @MainActor
 @Observable
 final class ChatViewModel {
     var inputText: String = ""
-    var isReplying: Bool = false
+    var isGenerating: Bool = false
+    var streamingText: String = ""
     var errorMessage: String?
+    var lastResult: GenerationResult?
 
     private let modelContext: ModelContext
     private let conversation: Conversation
+    private let deps: AppDependencies
+    private var generateTask: Task<Void, Never>?
 
-    init(modelContext: ModelContext, conversation: Conversation) {
+    init(modelContext: ModelContext, conversation: Conversation, deps: AppDependencies) {
         self.modelContext = modelContext
         self.conversation = conversation
+        self.deps = deps
     }
 
-    /// 空内容或正在回复时不可发送。
     var canSend: Bool {
-        !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isReplying
+        !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isGenerating
     }
 
-    /// 发送流程：创建用户消息 → 首条则命名 → 更新 updatedAt → 保存 → 延迟模拟回复 → 保存助手消息。
+    /// 是否处于 Mock 模式（未加载真实模型也允许测试，但 UI 要明确标注）。
+    var isMockMode: Bool { deps.llmService is MockLLMService }
+
+    /// 聊天页顶部显示：优先模型文件名，否则「尚未选择模型」。
+    var modelDisplayName: String {
+        if let path = conversation.modelPath, !path.isEmpty {
+            return (path as NSString).lastPathComponent
+        }
+        return "尚未选择模型"
+    }
+
+    func selectCurrentModel() {
+        if let model = deps.modelManager.selectedModel {
+            conversation.modelPath = model.url.path
+            conversation.updatedAt = Date()
+            try? modelContext.save()
+        }
+    }
+
+    /// 发送流程见模板 1~8 步。推理在异步任务中执行，不阻塞主线程。
     func sendMessage() async {
         let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !isReplying else { return }
+        guard !text.isEmpty, !isGenerating else { return }
         inputText = ""
 
-        // 判断是否为第一条用户消息（需在插入前判断）。
         let isFirstUserMessage = !conversation.messages.contains { $0.role == "user" }
-
         let userMessage = ChatMessage(role: "user", content: text)
         userMessage.conversation = conversation
         modelContext.insert(userMessage)
-
-        if isFirstUserMessage {
-            conversation.title = Self.makeTitle(from: text)
-        }
+        if isFirstUserMessage { conversation.title = Self.makeTitle(from: text) }
         conversation.updatedAt = Date()
+        do { try modelContext.save(); errorMessage = nil }
+        catch { errorMessage = "保存消息失败：\(error.localizedDescription)"; return }
 
-        do {
-            try modelContext.save()
-            errorMessage = nil
-        } catch {
-            errorMessage = "保存消息失败：\(error.localizedDescription)"
+        // 检查是否选择模型：Mock 模式允许未加载；真实模式必须先加载。
+        if !isMockMode && !(deps.llmService.isLoaded) {
+            errorMessage = "请先到「模型」页选择并加载模型"
             return
         }
 
-        // 模拟回复：延迟 0.5 秒，用于验证保存、UI 更新、自动滚动、加载状态。
-        isReplying = true
-        defer { isReplying = false }
-        try? await Task.sleep(for: .milliseconds(500))
-        guard !Task.isCancelled else { return }
+        isGenerating = true
+        streamingText = ""
+        lastResult = nil
+        let messages = conversation.messages
+        let params = deps.settings.parameters
+        let service = deps.llmService
 
-        let reply = ChatMessage(
-            role: "assistant",
-            content: "这是本地模拟回复，尚未接入模型。",
-            tokenCount: 0,
-            elapsed: 0
-        )
-        reply.conversation = conversation
-        modelContext.insert(reply)
-        conversation.updatedAt = Date()
-
-        do {
-            try modelContext.save()
-            errorMessage = nil
-        } catch {
-            errorMessage = "保存回复失败：\(error.localizedDescription)"
+        generateTask = Task { [weak self] in
+            do {
+                // onToken 是 @Sendable，需显式切回主线程更新流式文本。
+                let result = try await service.generate(messages: messages, parameters: params) { token in
+                    Task { @MainActor [weak self] in
+                        self?.streamingText += token
+                    }
+                }
+                await MainActor.run {
+                    guard let self else { return }
+                    self.finishGeneration(result: result, error: nil)
+                }
+            } catch let error as LLMError {
+                await MainActor.run {
+                    guard let self else { return }
+                    // 取消时保留已生成内容。
+                    self.finishGeneration(result: nil, error: error)
+                }
+            } catch {
+                await MainActor.run {
+                    guard let self else { return }
+                    self.finishGeneration(result: nil, error: .generationFailed(error.localizedDescription))
+                }
+            }
         }
     }
 
-    /// 用第一条用户消息的前 12～20 个字符作为标题，去除换行。
+    /// 停止生成：取消任务，保留已输出内容。
+    func stopGenerating() {
+        generateTask?.cancel()
+        generateTask = nil
+        isGenerating = false
+        persistStreamingIfNeeded(result: nil)
+    }
+
+    /// 生成收尾：保存助手消息与统计，或展示错误。
+    private func finishGeneration(result: GenerationResult?, error: LLMError?) {
+        generateTask = nil
+        isGenerating = false
+        if let error {
+            // 已取消时保留流式内容，不显示错误。
+            if case .cancelled = error {
+                persistStreamingIfNeeded(result: nil)
+                return
+            }
+            errorMessage = error.localizedDescription
+        }
+        lastResult = result
+        persistStreamingIfNeeded(result: result)
+    }
+
+    /// 把流式文本落库为助手消息；elapsed/tokenCount 用真实结果，取消则为 0/估算。
+    private func persistStreamingIfNeeded(result: GenerationResult?) {
+        let text = streamingText
+        guard !text.isEmpty else { return }
+        let message = ChatMessage(
+            role: "assistant",
+            content: text,
+            tokenCount: result?.tokenCount ?? text.count,
+            elapsed: result?.elapsed ?? 0
+        )
+        message.conversation = conversation
+        modelContext.insert(message)
+        conversation.updatedAt = Date()
+        do { try modelContext.save(); streamingText = "" }
+        catch { errorMessage = "保存回复失败：\(error.localizedDescription)" }
+    }
+
     private static func makeTitle(from text: String) -> String {
         let cleaned = text
             .replacingOccurrences(of: "\r\n", with: " ")
             .replacingOccurrences(of: "\n", with: " ")
             .replacingOccurrences(of: "\r", with: " ")
-        let prefix = String(Array(cleaned).prefix(16))
-            .trimmingCharacters(in: .whitespaces)
+        let prefix = String(Array(cleaned).prefix(16)).trimmingCharacters(in: .whitespaces)
         return prefix.isEmpty ? "新对话" : prefix
     }
 }
