@@ -259,11 +259,11 @@
 				A1B2C3D4E5F60000000062 /* ModelPickerView.swift in Sources */,
 				A1B2C3D4E5F60000000063 /* SettingsView.swift in Sources */,
 				A1B2C3D4E5F60000000064 /* LlamaBridge.mm in Sources */,
+				A1B2C3D4E5F60000000089 /* LlamaBridge.mm in Sources */,
+				A1B2C3D4E5F6000000008B /* LocalLLMRunner.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-				A1B2C3D4E5F60000000089 /* LlamaBridge.mm in Sources */,
-				A1B2C3D4E5F6000000008B /* LocalLLMRunner.swift in Sources */,
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXResourcesBuildPhase section */
