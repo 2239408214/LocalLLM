@@ -9,14 +9,17 @@ struct ConversationListView: View {
     var body: some View {
         List {
             ForEach(conversations) { conversation in
-                // 用 UUID 作为导航值，避免依赖 @Model 的 Hashable 合成行为。
                 NavigationLink(value: conversation.id) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(conversation.title)
                             .font(.headline)
-                        Text(conversation.updatedAt, format: .dateTime.month().day().hour().minute())
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        HStack(spacing: 8) {
+                            Text("\(conversation.messages.count) 条消息")
+                            Text("·")
+                            Text(conversation.updatedAt, format: .dateTime.month().day().hour().minute())
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 2)
                 }
@@ -51,11 +54,13 @@ struct ConversationListView: View {
     private func createConversation() {
         let conversation = Conversation()
         modelContext.insert(conversation)
+        try? modelContext.save()
     }
 
     private func deleteConversations(at offsets: IndexSet) {
         for index in offsets {
             modelContext.delete(conversations[index])
         }
+        try? modelContext.save()
     }
 }
