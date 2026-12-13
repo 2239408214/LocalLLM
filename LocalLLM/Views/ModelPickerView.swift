@@ -1,99 +1,138 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import os
 
-/// 模型页面：服务切换（Mock/真实）、导入 .gguf、列表、选择、加载/卸载、状态与错误。
+/// 模型页面：导入 .gguf（复制到沙盒）、服务切换、选择、加载/卸载、状态与错误。
 struct ModelPickerView: View {
     @Environment(AppDependencies.self) private var deps
 
     @State private var isImporterPresented = false
     @State private var isBusy = false
 
+    private static let logger = Logger(subsystem: "com.local.llm", category: "ModelPickerView")
     private static let sizeFormatter: ByteCountFormatter = {
         let f = ByteCountFormatter(); f.countStyle = .file; return f
     }()
 
     var body: some View {
-        List {
-            Section("推理服务") {
-                Picker("模式", selection: Binding(
-                    get: { deps.useMock },
-                    set: { newValue in
-                        if newValue { deps.switchToMock() } else { deps.switchToLlama() }
-                    }
-                )) {
-                    Text("Mock（无模型可测试）").tag(true)
-                    Text("真实 llama.cpp").tag(false)
-                }
-                .pickerStyle(.segmented)
-
-                HStack {
-                    Text("加载状态")
-                    Spacer()
-                    Text(deps.llmService.isLoaded ? "已加载" : "未加载")
-                        .foregroundStyle(deps.llmService.isLoaded ? .green : .secondary)
-                }
-                HStack {
-                    Text("当前服务")
-                    Spacer()
-                    Text(deps.useMock ? "MockLLMService" : "LlamaService")
-                        .foregroundStyle(.secondary)
-                }
+        VStack(spacing: 0) {
+            // 顶部状态/错误提示条（成功和失败都显示，不静默）
+            if let error = deps.modelManager.errorMessage {
+                banner(text: error, color: .red)
+            } else if let status = deps.modelManager.statusMessage {
+                banner(text: status, color: .green)
             }
 
-            Section {
-                Button { isImporterPresented = true } label: {
-                    Label("导入模型（.gguf）", systemImage: "square.and.arrow.down")
-                }
-            }
-
-            Section("已导入模型") {
-                if deps.modelManager.models.isEmpty {
-                    Text("尚未导入模型").foregroundStyle(.secondary)
-                } else {
-                    ForEach(deps.modelManager.models) { model in
-                        modelRow(model)
+            List {
+                Section("推理服务") {
+                    Picker("模式", selection: Binding(
+                        get: { deps.useMock },
+                        set: { newValue in
+                            if newValue { deps.switchToMock() } else { deps.switchToLlama() }
+                        }
+                    )) {
+                        Text("Mock（无模型可测试）").tag(true)
+                        Text("真实 llama.cpp").tag(false)
                     }
-                    .onDelete { offsets in
-                        for index in offsets {
-                            deps.modelManager.removeModel(deps.modelManager.models[index])
+                    .pickerStyle(.segmented)
+                    HStack {
+                        Text("加载状态")
+                        Spacer()
+                        Text(deps.llmService.isLoaded ? "已加载" : "未加载")
+                            .foregroundStyle(deps.llmService.isLoaded ? .green : .secondary)
+                    }
+                    HStack {
+                        Text("当前服务")
+                        Spacer()
+                        Text(deps.useMock ? "MockLLMService" : "LlamaService")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                Section {
+                    Button {
+                        Self.logger.info("点击导入按钮，设置 isImporterPresented=true")
+                        isImporterPresented = true
+                    } label: {
+                        Label("导入模型（.gguf）", systemImage: "square.and.arrow.down")
+                    }
+                }
+
+                Section("已导入模型（\(deps.modelManager.models.count)）") {
+                    if deps.modelManager.models.isEmpty {
+                        Text("尚未导入模型").foregroundStyle(.secondary)
+                    } else {
+                        ForEach(deps.modelManager.models) { model in
+                            modelRow(model)
+                        }
+                        .onDelete { offsets in
+                            for index in offsets {
+                                deps.modelManager.removeModel(deps.modelManager.models[index])
+                            }
                         }
                     }
                 }
-            }
 
-            Section("说明") {
-                Text("真实模式需先导入 1.5B 级别小模型（如 Qwen 1.5B Q4_K_M），contextLength 2048、maxTokens 128。第一版用 CPU 后端，加载与生成需数秒。chat template 从模型读取，读不到会明确报错。")
-                    .font(.caption).foregroundStyle(.secondary)
+                Section("说明") {
+                    Text("导入后模型会复制到 App 内部 Documents/models，重启仍在。文件选择器如不显示 .gguf，请在「文件」App 里选择。")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
         }
+        .navigationTitle("模型")
         .navigationBarTitleDisplayMode(.inline)
-        .safeAreaInset(edge: .top) {
-            if let error = deps.modelManager.errorMessage {
-                Text(error).font(.caption).foregroundStyle(.white)
-                    .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background(Color.red).clipShape(Capsule()).padding(.top, 4)
-            }
+        // fileImporter 挂在外层 VStack 上（不挂 List），用 [.item] 不过滤文件类型
+        .fileImporter(
+            isPresented: $isImporterPresented,
+            allowedContentTypes: [.item],
+            allowsMultipleSelection: false
+        ) { result in
+            handleImportResult(result)
         }
         .overlay {
             if isBusy {
                 ZStack {
                     Color.black.opacity(0.25).ignoresSafeArea()
-                    ProgressView("加载模型中…").padding()
+                    ProgressView("处理中…").padding()
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
                 }
             }
         }
-        .fileImporter(
-            isPresented: $isImporterPresented,
-            allowedContentTypes: [UTType(filenameExtension: "gguf") ?? .data],
-            allowsMultipleSelection: false
-        ) { result in
-            switch result {
-            case .success(let urls):
-                if let url = urls.first { deps.modelManager.importModel(from: url) }
-            case .failure(let error):
-                deps.modelManager.errorMessage = "选择文件失败：\(error.localizedDescription)"
+    }
+
+    @ViewBuilder
+    private func banner(text: String, color: Color) -> some View {
+        HStack {
+            Text(text).font(.caption).foregroundStyle(.white)
+            Spacer()
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(color)
+    }
+
+    /// 完整日志：结果、URL、文件名、大小、错误；然后交给 ModelManager 复制。
+    private func handleImportResult(_ result: Result<[URL], Error>) {
+        switch result {
+        case .success(let urls):
+            Self.logger.info("fileImporter success, URL 数量=\(urls.count)")
+            guard let url = urls.first else {
+                deps.modelManager.errorMessage = "未选择任何文件"
+                Self.logger.error("URL 列表为空")
+                return
             }
+            Self.logger.info("选中 URL=\(url.absoluteString, privacy: .public)")
+            Self.logger.info("文件名=\(url.lastPathComponent, privacy: .public)")
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+            Self.logger.info("选中文件大小=\(size) 字节")
+            isBusy = true
+            // 结果回调在主线程，直接调用；复制完成后清 busy（状态条由 ModelManager 更新）
+            deps.modelManager.handleSelectedFile(url)
+            isBusy = false
+        case .failure(let error):
+            Self.logger.error("fileImporter failure: \(error.localizedDescription, privacy: .public)")
+            deps.modelManager.errorMessage = "选择文件失败：\(error.localizedDescription)"
+            deps.modelManager.statusMessage = nil
+            isBusy = false
         }
     }
 
@@ -106,8 +145,9 @@ struct ModelPickerView: View {
                     .foregroundStyle(selected ? .green : .secondary)
                 Text(model.name).font(.headline).lineLimit(1)
             }
-            Text(Self.sizeFormatter.string(fromByteCount: model.size))
+            Text(ModelManager.formatSize(model.size))
                 .font(.caption).foregroundStyle(.secondary)
+            Text(model.url.path).font(.caption2).foregroundStyle(.tertiary).lineLimit(1)
             HStack(spacing: 12) {
                 Button("选择") { deps.modelManager.selectedModelID = model.id }
                 Button("加载") { loadModel(model) }
@@ -119,7 +159,6 @@ struct ModelPickerView: View {
         .padding(.vertical, 4)
     }
 
-    /// 切换模型：先卸载旧模型，解析安全作用域，按当前服务加载；真实模式检查 chat template。
     private func loadModel(_ model: LocalModel) {
         isBusy = true
         Task {
@@ -128,16 +167,14 @@ struct ModelPickerView: View {
                 isBusy = false
                 return
             }
-            defer { deps.modelManager.releaseAccess(for: url) }
             do {
                 if !deps.useMock {
-                    // 真实模式：加载后读取 chat template，读不到则明确报错并卸载。
                     let llama = deps.llamaService
                     try await llama.load(model: url, parameters: deps.settings.parameters)
                     let template = await llama.chatTemplate()
                     if template == nil {
                         await llama.unload()
-                        deps.modelManager.errorMessage = "模型没有 chat template，无法用于对话（本版本不默认 ChatML）"
+                        deps.modelManager.errorMessage = "模型没有 chat template，无法用于对话"
                         isBusy = false
                         return
                     }
