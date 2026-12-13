@@ -3,27 +3,28 @@ import SwiftData
 
 struct ConversationListView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(AppDependencies.self) private var deps
     @Query(sort: \Conversation.updatedAt, order: .reverse)
     private var conversations: [Conversation]
 
-    /// 由 ContentView 持有，用于「新建后立即进入聊天页」。
     @Binding var path: NavigationPath
-
     @State private var viewModel: ConversationListViewModel?
 
     var body: some View {
         List {
             ForEach(conversations) { conversation in
-                Button {
-                    path.append(conversation.id)
-                } label: {
+                Button { path.append(conversation.id) } label: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(conversation.title)
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                        Text(ConversationListViewModel.formattedUpdatedAt(conversation.updatedAt))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        Text(conversation.title).font(.headline).foregroundStyle(.primary)
+                        HStack(spacing: 6) {
+                            Text(ConversationListViewModel.formattedUpdatedAt(conversation.updatedAt))
+                            if let name = conversation.modelName {
+                                Text("·").foregroundStyle(.tertiary)
+                                Text(name).lineLimit(1)
+                            }
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 2)
                 }
@@ -31,41 +32,27 @@ struct ConversationListView: View {
             }
             .onDelete { offsets in
                 guard let viewModel else { return }
-                for index in offsets {
-                    viewModel.deleteConversation(conversations[index])
-                }
+                for index in offsets { viewModel.deleteConversation(conversations[index]) }
             }
         }
         .overlay {
             if conversations.isEmpty {
-                ContentUnavailableView(
-                    "暂无会话",
-                    systemImage: "bubble.left.and.bubble.right",
-                    description: Text("点右上角 ＋ 新建会话")
-                )
+                ContentUnavailableView("暂无会话", systemImage: "bubble.left.and.bubble.right",
+                                       description: Text("点右上角 ＋ 新建会话"))
             }
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    if let created = viewModel?.createConversation() {
-                        path.append(created.id)
-                    }
-                } label: {
-                    Label("新建会话", systemImage: "plus")
-                }
+                    if let created = viewModel?.createConversation() { path.append(created.id) }
+                } label: { Label("新建会话", systemImage: "plus") }
             }
         }
         .safeAreaInset(edge: .top) {
             if let error = viewModel?.errorMessage {
-                Text(error)
-                    .font(.caption)
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.red)
-                    .clipShape(Capsule())
-                    .padding(.top, 4)
+                Text(error).font(.caption).foregroundStyle(.white)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(Color.red).clipShape(Capsule()).padding(.top, 4)
             }
         }
         .navigationDestination(for: UUID.self) { id in
@@ -74,9 +61,7 @@ struct ConversationListView: View {
             }
         }
         .onAppear {
-            if viewModel == nil {
-                viewModel = ConversationListViewModel(modelContext: modelContext)
-            }
+            if viewModel == nil { viewModel = ConversationListViewModel(modelContext: modelContext) }
         }
     }
 }
