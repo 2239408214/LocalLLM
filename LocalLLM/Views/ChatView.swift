@@ -30,19 +30,48 @@ struct ChatView: View {
     @ViewBuilder
     private func content(with vm: ChatViewModel) -> some View {
         VStack(spacing: 0) {
-            // 模型状态条：明确标注 Mock/真实、当前模型名。
-            HStack(spacing: 6) {
-                Image(systemName: vm.isMockMode ? "hammer" : "cpu")
-                Text(vm.isMockMode ? "Mock 模式 · " : "")
-                    + Text(vm.modelDisplayName)
-                Spacer()
-                Button("使用当前") { vm.selectCurrentModel() }
-                    .font(.caption)
+            // 模型状态条：一键切换 Mock/真实，显示当前模型与加载状态。
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Image(systemName: deps.useMock ? "hammer" : "cpu")
+                    Text(deps.useMock ? "Mock 模式（模拟回复）" : "真实 llama.cpp")
+                        .fontWeight(.medium)
+                    Spacer()
+                    Picker("", selection: Binding(
+                        get: { deps.useMock },
+                        set: { newValue in
+                            if newValue { deps.switchToMock() } else { deps.switchToLlama() }
+                        }
+                    )) {
+                        Text("Mock").tag(true)
+                        Text("真实").tag(false)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 120)
+                }
+                HStack(spacing: 6) {
+                    Text("模型：\(vm.modelDisplayName)")
+                    Spacer()
+                    if !deps.useMock {
+                        Text(deps.llmService.isLoaded ? "● 已加载" : "○ 未加载")
+                            .foregroundStyle(deps.llmService.isLoaded ? .green : .orange)
+                    }
+                }
+                if !deps.useMock && !deps.llmService.isLoaded {
+                    Text("请先到「模型」页下载/选择并加载模型，否则无法发送")
+                        .foregroundStyle(.orange)
+                }
             }
             .font(.caption)
             .foregroundStyle(.secondary)
             .padding(.horizontal).padding(.vertical, 6)
             .background(Color(uiColor: .systemGray6))
+            .onChange(of: deps.useMock) { _, _ in
+                if !deps.useMock, let model = deps.modelManager.selectedModel {
+                    conversation.modelPath = model.url.path
+                    try? modelContext.save()
+                }
+            }
 
             messageList(with: vm)
             Divider()
