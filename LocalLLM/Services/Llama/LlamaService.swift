@@ -1,9 +1,10 @@
 import Foundation
 
-/// 真实推理服务：把 ObjC++ 的 LlamaBridge 适配到 LLMService 协议。
+/// 旧推理实现（改名保留备份）：把 ObjC++ 的 LegacyLlamaBridge 适配到 LLMService 协议。
+/// 新第四阶段最小测试见 Services/Runner/LocalLLMRunner.swift，与本文件无关。
 /// ObjC 的 error:(NSError**) 参数被 Swift 导入为 throws，用 try/catch 保留具体错误。
 final class LlamaService: LLMService, @unchecked Sendable {
-    private let bridge = LlamaBridge()
+    private let bridge = LegacyLlamaBridge()
     private let queue = DispatchQueue(label: "com.local.llm.llamaservice", qos: .userInitiated)
 
     private(set) var isLoaded: Bool = false
