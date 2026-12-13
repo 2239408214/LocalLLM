@@ -125,17 +125,20 @@ static struct llama_batch makeBatch(const std::vector<llama_token> &tokens, int3
     // pos / n_seq_id / seq_id / logits 需要可写数组，用静态缓冲（batch 在 decode 同步使用）
     static std::vector<llama_pos> posBuf;
     static std::vector<int32_t> nseqBuf;
-    static std::vector<llama_seq_id> seqBuf;
+    static std::vector<llama_seq_id> seqValBuf;   // 每个 token 的 seq id 值
+    static std::vector<llama_seq_id *> seqPtrBuf; // 每个 token 指向 seqValBuf 的指针
     static std::vector<int8_t> logitBuf;
-    posBuf.assign(tokens.begin(), tokens.end()); // 占位，下面覆盖
+    posBuf.resize(n);
     for (int32_t i = 0; i < n; i++) posBuf[i] = startPos + i;
     nseqBuf.assign(n, 1);
-    seqBuf.assign(n, 0);
+    seqValBuf.assign(n, 0);
+    seqPtrBuf.resize(n);
+    for (int32_t i = 0; i < n; i++) seqPtrBuf[i] = &seqValBuf[i];
     logitBuf.assign(n, 0);
     if (logitsLast && n > 0) logitBuf[n-1] = 1;
     batch.pos = posBuf.data();
     batch.n_seq_id = nseqBuf.data();
-    batch.seq_id = seqBuf.data();
+    batch.seq_id = seqPtrBuf.data();
     batch.logits = logitBuf.data();
     return batch;
 }
