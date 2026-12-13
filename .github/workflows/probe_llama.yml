@@ -20,7 +20,7 @@ jobs:
 
       - name: Clone llama.cpp pinned
         run: |
-          git clone --depth 1 --branch b4906 https://github.com/ggml-org/llama.cpp vendor/llama.cpp 2>&1 | tail -3 ||           git clone --depth 1 https://github.com/ggml-org/llama.cpp vendor/llama.cpp
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp vendor/llama.cpp
           cd vendor/llama.cpp && echo "COMMIT: $(git rev-parse HEAD)" && git log -1 --format='%ci %s'
 
       - name: Inspect llama.h API
