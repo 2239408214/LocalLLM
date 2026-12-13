@@ -6,6 +6,15 @@ targets:
     type: application
     platform: iOS
     deploymentTarget: "17.0"
+    info:
+      properties:
+        CFBundleDisplayName: LocalLLM
+        CFBundleVersion: "1"
+        CFBundleShortVersionString: "1.0"
+        UILaunchScreen: {}
+        LSRequiresIPhoneOS: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
     sources:
       - LocalLLM/App/LocalLLMApp.swift
       - LocalLLM/Models/Conversation.swift
