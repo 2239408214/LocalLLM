@@ -29,7 +29,7 @@ final class LlamaService: LLMService, @unchecked Sendable {
                     self.currentModelURL = url
                     c.resume()
                 } catch {
-                    self.lastDiagnostics = self.bridge.lastDiagnostics
+                    self.lastDiagnostics = self.bridge.lastDiagnostics ?? ""
                     c.resume(throwing: LLMError.modelLoadFailed(error.localizedDescription))
                 }
             }
@@ -98,7 +98,7 @@ final class LlamaService: LLMService, @unchecked Sendable {
                 } catch {
                     errMsg = error.localizedDescription
                 }
-                let diag = self.bridge.lastDiagnostics
+                let diag = self.bridge.lastDiagnostics ?? ""
                 c.resume(returning: GenerateOutcome(text: resultText, error: errMsg, diagnostics: diag))
             }
         }
