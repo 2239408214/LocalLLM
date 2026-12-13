@@ -6,35 +6,21 @@ on:
 jobs:
   probe:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
-      - name: Env
-        run: |
-          sw_vers
-          xcodebuild -version
-          uname -m
-          cmake --version | head -1
-          echo "SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
+      - name: Install ninja
+        run: brew install ninja
 
       - name: Clone llama.cpp pinned
         run: |
           git clone --depth 1 https://github.com/ggml-org/llama.cpp vendor/llama.cpp
-          cd vendor/llama.cpp && echo "COMMIT: $(git rev-parse HEAD)" && git log -1 --format='%ci %s'
+          cd vendor/llama.cpp && echo "COMMIT: $(git rev-parse HEAD)"
 
-      - name: Inspect llama.h API
+      - name: CMake configure iOS (Ninja)
         run: |
-          echo "=== llama.h key APIs ==="
-          grep -nE "llama_init_from_file|llama_load_model_from_file|llama_new_context_with_model|llama_model_chat_template|llama_chat_apply_template|llama_tokenize|llama_detokenize|llama_decode|llama_sampler|llama_get_logits|llama_n_vocab|llama_model_n_ctx_train" vendor/llama.cpp/include/llama.h | head -80 || true
-          echo "=== chat template APIs ==="
-          grep -rn "chat_template" vendor/llama.cpp/include/llama.h | head -30 || true
-          echo "=== ggml metal files ==="
-          ls vendor/llama.cpp/ggml/src/ggml-metal/ 2>/dev/null | head -20 || true
-
-      - name: CMake configure iOS
-        run: |
-          cmake -S vendor/llama.cpp -B llama-build-ios \
+          cmake -S vendor/llama.cpp -B llama-build-ios -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE=vendor/llama.cpp/cmake/apple/ios.toolchain.cmake \
             -DPLATFORM=OS64 \
             -DDEPLOYMENT_TARGET=17.0 \
@@ -42,27 +28,31 @@ jobs:
             -DGGML_METAL_EMBED_LIBRARY=ON \
             -DBUILD_SHARED_LIBS=OFF \
             -DLLAMA_CURL=OFF \
-            -DCMAKE_BUILD_TYPE=Release 2>&1 | tail -30
+            -DLLAMA_BUILD_TESTS=OFF \
+            -DLLAMA_BUILD_EXAMPLES=OFF \
+            -DLLAMA_BUILD_SERVER=OFF \
+            -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build iOS static libs
+      - name: Build llama static lib
+        run: cmake --build llama-build-ios --target llama --parallel 3
+
+      - name: List all build outputs
         run: |
-          cmake --build llama-build-ios --config Release -j$(sysctl -n hw.ncpu) --target llama 2>&1 | tail -40
+          echo "=== ALL .a FILES ==="
+          find llama-build-ios -type f -name "*.a" -print
+          echo "=== ALL .metallib FILES ==="
+          find llama-build-ios -type f -name "*.metallib" -print
+          echo "=== lib dir tree ==="
+          find llama-build-ios -type d -name lib -print
+          echo "=== key API signatures ==="
+          grep -nE "llama_load_model_from_file|llama_new_context_with_model|llama_model_chat_template|llama_chat_apply_template|llama_tokenize|llama_token_to_piece|llama_sampler_chain_init|llama_sampler_init_top_p|llama_sampler_init_temp|llama_sampler_init_dist|llama_sampler_sample" vendor/llama.cpp/include/llama.h | head -40
 
-      - name: List build artifacts
-        run: |
-          echo "=== static libs ==="
-          find llama-build-ios -name "*.a" -exec ls -lh {} \;
-          echo "=== metal libs ==="
-          find llama-build-ios -name "*.metallib" -o -name "*.air" | head -20
-          echo "=== headers ==="
-          ls vendor/llama.cpp/include/*.h vendor/llama.cpp/ggml/include/*.h 2>/dev/null | head -30
-
-      - name: Upload probe result
+      - name: Upload libs + headers
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: llama-probe
+          name: llama-ios-libs
           path: |
             llama-build-ios/**/*.a
-            vendor/llama.cpp/include/llama.h
-          if-no-files-found: warn
+            llama-build-ios/**/*.metallib
+          if-no-files-found: error
