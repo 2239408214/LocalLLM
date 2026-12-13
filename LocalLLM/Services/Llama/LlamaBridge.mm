@@ -200,9 +200,14 @@ static struct llama_batch makeBatch(const std::vector<llama_token> &tokens, int3
     [self log:diag fmt:@"FINAL PROMPT:\n%@", [NSString stringWithUTF8String:finalPrompt.c_str()]];
 
     // 4) tokenize
+    // 注意 llama.cpp 约定：tokens=NULL, n_tokens_max=0 查询时，若 buffer 不足会返回
+    // 负值（-需要的 token 数）。所以 -9 表示需要 9 个 token，是正常结果，必须取绝对值。
     int32_t ntok = llama_tokenize(_vocab, finalPrompt.data(), (int32_t)finalPrompt.size(), nullptr, 0, true, true);
-    [self log:diag fmt:@"tokenize ntok=%d", ntok];
+    [self log:diag fmt:@"tokenize query raw=%d", ntok];
+    if (ntok < 0) ntok = -ntok;
+    [self log:diag fmt:@"tokenize ntok(absolute)=%d", ntok];
     if (ntok <= 0) {
+        [self log:diag fmt:@"ERROR: tokenize 返回 0 token"];
         _lastDiagnostics = diag;
         if (error) *error = LlamaErr(@"tokenize 失败，返回 0 token"); return nil;
     }
@@ -213,7 +218,9 @@ static struct llama_batch makeBatch(const std::vector<llama_token> &tokens, int3
     }
     std::vector<llama_token> tokens(ntok);
     int32_t realN = llama_tokenize(_vocab, finalPrompt.data(), (int32_t)finalPrompt.size(), tokens.data(), ntok, true, true);
-    [self log:diag fmt:@"tokenize realN=%d", realN];
+    if (realN < 0) realN = -realN;
+    if (realN > 0 && realN < ntok) ntok = realN; // 用真实写入数量
+    [self log:diag fmt:@"tokenize realN=%d, 使用 ntok=%d", realN, ntok];
 
     // 5) sampler chain
     struct llama_sampler_chain_params sparams = llama_sampler_chain_default_params();
