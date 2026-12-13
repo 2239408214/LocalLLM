@@ -13,6 +13,8 @@ final class SettingsStore {
     private(set) var temperature: Double = 0.6
     private(set) var topP: Double = 0.9
     private(set) var gpuLayers: Int = 99
+    /// 破甲插件开关（持久化到 UserDefaults，默认关闭）。
+    private(set) var breakArmorEnabled: Bool = false
 
     private let defaults: UserDefaults
 
@@ -23,6 +25,8 @@ final class SettingsStore {
         temperature = Self.clamp(defaults.double(forKey: Key.temperature), 0...2, fallback: 0.6)
         topP = Self.clamp(defaults.double(forKey: Key.topP), 0...1, fallback: 0.9)
         gpuLayers = Self.clamp(defaults.integer(forKey: Key.gpuLayers), 0...100, fallback: 99)
+        // bool(forKey:) 未设置时返回 false，正好是默认值
+        breakArmorEnabled = defaults.bool(forKey: Key.breakArmorEnabled)
     }
 
     // MARK: - 显式 setter：先 clamp 再持久化，不触发递归
@@ -62,6 +66,13 @@ final class SettingsStore {
         persist()
     }
 
+    /// 破甲插件开关：显式 setter，同步持久化，不触发递归。
+    func setBreakArmorEnabled(_ value: Bool) {
+        guard value != breakArmorEnabled else { return }
+        breakArmorEnabled = value
+        defaults.set(value, forKey: Key.breakArmorEnabled)
+    }
+
     var parameters: GenerationParameters {
         GenerationParameters(
             contextLength: contextLength,
@@ -97,5 +108,6 @@ final class SettingsStore {
         static let temperature = "settings.temperature"
         static let topP = "settings.topP"
         static let gpuLayers = "settings.gpuLayers"
+        static let breakArmorEnabled = "settings.breakArmorEnabled"
     }
 }
