@@ -373,8 +373,15 @@
 					"$(inherited)",
 				);
 				OTHER_LDFLAGS = (
+					"$(l)",
+					"$(l)",
+					"$(l)",
+					"$(l)",
+					"$(l)",
+					"$(l)",
 					"-lc++",
 					"-framework Foundation",
+					"-framework Accelerate",
 					"$(inherited)",
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
