@@ -288,8 +288,7 @@ static struct llama_batch makeBatch(const std::vector<llama_token> &tokens, int3
         int32_t dec = llama_decode(_ctx, nb);
         if (i < 3) [self log:diag fmt:@"decode gen i=%d -> %d", i, dec];
         if (dec < 0) { [self log:diag fmt:@"生成 decode 失败 at i=%d", i]; break; }
-        pos++;
-        if (pos >= (int32_t)llama_n_ctx(_ctx)) { [self log:diag fmt:@"上下文溢出 at i=%d", i]; break; }
+        if (i >= (int32_t)llama_n_ctx(_ctx)) { [self log:diag fmt:@"上下文溢出 at i=%d", i]; break; }
     }
 
     // 5) 统一 detokenize 得到干净文本
