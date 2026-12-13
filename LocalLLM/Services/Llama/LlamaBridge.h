@@ -2,7 +2,7 @@
 
 /// Objective-C++ 桥接：封装 llama.cpp C API，暴露干净的 ObjC 接口给 Swift。
 /// 基于 llama.cpp commit 196ccf48（2026 master）。
-@interface LlamaBridge : NSObject
+@interface LegacyLlamaBridge : NSObject
 
 /// 最近一次生成的完整诊断日志（路径/大小/template/prompt/token/decode/采样/EOS 等）。
 /// 每次 generate 调用都会重写；Swift 侧在生成结束后读取并显示。
