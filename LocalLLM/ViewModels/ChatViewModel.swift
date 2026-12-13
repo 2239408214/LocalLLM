@@ -102,10 +102,14 @@ final class ChatViewModel {
         }
     }
 
-    /// 停止生成：取消任务，保留已输出内容。
+    /// 停止生成：取消 Swift 任务，并通知 LlamaService 在下一个 token 边界中止；
+    /// Mock 模式仅取消 Task 即可。保留已流式输出的内容。
     func stopGenerating() {
         generateTask?.cancel()
         generateTask = nil
+        if let llama = deps.llamaService as? LlamaService {
+            llama.stopGenerate()
+        }
         isGenerating = false
         persistStreamingIfNeeded(result: nil)
     }
