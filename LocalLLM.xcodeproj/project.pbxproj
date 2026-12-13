@@ -373,6 +373,12 @@
 					"$(inherited)",
 				);
 				OTHER_LDFLAGS = (
+					"$(SRCROOT)/vendor/llama-build/src/Release-iphoneos/libllama.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml-base.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/Release-iphoneos/libggml-cpu.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/ggml-metal/Release-iphoneos/libggml-metal.a",
+					"$(SRCROOT)/vendor/llama-build/ggml/src/ggml-blas/Release-iphoneos/libggml-blas.a",
 					"$(l)",
 					"$(l)",
 					"$(l)",
