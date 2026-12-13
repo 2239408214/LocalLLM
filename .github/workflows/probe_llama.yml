@@ -10,22 +10,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install ninja
-        run: brew install ninja
-
       - name: Clone llama.cpp pinned
         run: |
           git clone --depth 1 https://github.com/ggml-org/llama.cpp vendor/llama.cpp
           cd vendor/llama.cpp && echo "COMMIT: $(git rev-parse HEAD)"
 
-      - name: CMake configure iOS (Ninja)
+      - name: CMake configure iOS (Xcode generator)
         run: |
-          cmake -S vendor/llama.cpp -B llama-build-ios -G Ninja \
-            -DCMAKE_TOOLCHAIN_FILE=vendor/llama.cpp/cmake/apple/ios.toolchain.cmake \
-            -DPLATFORM=OS64 \
-            -DDEPLOYMENT_TARGET=17.0 \
+          cmake -S vendor/llama.cpp -B llama-build-ios -G Xcode \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=17.0 \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DGGML_METAL=ON \
-            -DGGML_METAL_EMBED_LIBRARY=ON \
             -DBUILD_SHARED_LIBS=OFF \
             -DLLAMA_CURL=OFF \
             -DLLAMA_BUILD_TESTS=OFF \
@@ -34,25 +30,23 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release
 
       - name: Build llama static lib
-        run: cmake --build llama-build-ios --target llama --parallel 3
+        run: cmake --build llama-build-ios --config Release --target llama --parallel 3
 
-      - name: List all build outputs
+      - name: List outputs
         run: |
-          echo "=== ALL .a FILES ==="
+          echo "=== ALL .a ==="
           find llama-build-ios -type f -name "*.a" -print
-          echo "=== ALL .metallib FILES ==="
+          echo "=== ALL metallib ==="
           find llama-build-ios -type f -name "*.metallib" -print
-          echo "=== lib dir tree ==="
-          find llama-build-ios -type d -name lib -print
-          echo "=== key API signatures ==="
-          grep -nE "llama_load_model_from_file|llama_new_context_with_model|llama_model_chat_template|llama_chat_apply_template|llama_tokenize|llama_token_to_piece|llama_sampler_chain_init|llama_sampler_init_top_p|llama_sampler_init_temp|llama_sampler_init_dist|llama_sampler_sample" vendor/llama.cpp/include/llama.h | head -40
+          echo "=== key APIs ==="
+          grep -nE "llama_load_model_from_file|llama_new_context_with_model|llama_model_chat_template|llama_chat_apply_template|llama_tokenize|llama_token_to_piece|llama_sampler_chain_init|llama_sampler_init_top_p|llama_sampler_init_temp|llama_sampler_init_dist|llama_sampler_sample|llama_model_get_vocab" vendor/llama.cpp/include/llama.h | head -40
 
-      - name: Upload libs + headers
+      - name: Upload libs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: llama-ios-libs
           path: |
+            llama-build-ios/**/Release-iphoneos/*.a
             llama-build-ios/**/*.a
-            llama-build-ios/**/*.metallib
           if-no-files-found: error
