@@ -207,36 +207,21 @@ static struct llama_batch makeBatch(const std::vector<llama_token> &tokens, int3
     [self log:diag fmt:@"tokenize realN=%zu", tokens.size()];
     [self logTokens:diag tokens:tokens];
 
-    // 2) sampler chain：penalties -> top_p -> temp -> dist（顺序正确）
+    // 2) sampler chain —— 调试版：只用 greedy，排除采样器干扰。
+    // 如果 greedy 也乱码，100% 是 forward/KV cache/batch 问题，与采样无关。
     struct llama_sampler_chain_params sparams = llama_sampler_chain_default_params();
     struct llama_sampler *sampler = llama_sampler_chain_init(sparams);
-    if (repetitionPenalty > 1.0f) {
-        llama_sampler_chain_add(sampler,
-            llama_sampler_init_penalties(llama_vocab_n_tokens(_vocab), 64, repetitionPenalty, 0.0f, 0.0f));
-        [self log:diag fmt:@"sampler + penalties(repeat=%.3f, last_n=64)", repetitionPenalty];
-    }
-    if (topP > 0.0f && topP < 1.0f) {
-        llama_sampler_chain_add(sampler, llama_sampler_init_top_p(topP, 1));
-        [self log:diag fmt:@"sampler + top_p(%.3f)", topP];
-    } else {
-        [self log:diag fmt:@"sampler SKIP top_p (topP>=1.0)"];
-    }
-    llama_sampler_chain_add(sampler, llama_sampler_init_temp(temperature));
-    llama_sampler_chain_add(sampler, llama_sampler_init_dist(1234));
-    [self log:diag fmt:@"sampler + temp(%.3f) + dist(seed=1234)", temperature];
+    llama_sampler_chain_add(sampler, llama_sampler_init_greedy());
+    [self log:diag fmt:@"sampler = GREEDY ONLY (debug)"];
 
-    // 3) prompt decode
-    int32_t pos = 0, batchSize = 512;
-    for (int32_t i = 0; i < (int32_t)tokens.size(); i += batchSize) {
-        int32_t count = std::min(batchSize, (int32_t)tokens.size() - i);
-        std::vector<llama_token> chunk(tokens.begin()+i, tokens.begin()+i+count);
-        bool isLast = (i + count >= (int32_t)tokens.size());
-        struct llama_batch batch = makeBatch(chunk, pos, isLast);
+    // 3) prompt decode —— 用官方 llama_batch_get_one，pos 由 llama_decode 自动跟踪。
+    // 关键：必须一次性喂入全部 prompt token，logits 才对应最后一个 token。
+    {
+        struct llama_batch batch = llama_batch_get_one(tokens.data(), (int32_t)tokens.size());
         int32_t dec = llama_decode(_ctx, batch);
-        [self log:diag fmt:@"decode prompt i=%d count=%d isLast=%d pos=%d -> %d", i, count, isLast, pos, dec];
+        [self log:diag fmt:@"decode prompt (batch_get_one) n=%zu -> %d", tokens.size(), dec];
         if (dec < 0) { llama_sampler_free(sampler); _lastDiagnostics = diag;
             if (error) *error = LlamaErr([NSString stringWithFormat:@"prompt decode 失败 %d", dec]); return nil; }
-        pos += count;
     }
 
     // 4) 生成循环：累积 token，最后统一 detokenize（修 UTF-8 乱码）
@@ -248,20 +233,32 @@ static struct llama_batch makeBatch(const std::vector<llama_token> &tokens, int3
     for (int i = 0; i < maxTokens; i++) {
         if (cancelCheck && cancelCheck()) { [self log:diag fmt:@"取消 at i=%d", i]; break; }
 
-        // 采样前打印 logits 诊断（argmax/top5/NaN）——确认 forward 输出是否正常
-        if (i < 3) {
+        // 采样前打印 top5 logits 诊断——确认 forward 输出是否正常
+        if (i < 5) {
             const float *logits = llama_get_logits_ith(_ctx, -1);
             if (logits) {
                 int nv = llama_vocab_n_tokens(_vocab);
-                int argmax = 0; float maxv = logits[0]; bool hasNaN = false;
-                for (int v = 1; v < nv; v++) {
-                    if (std::isnan(logits[v])) hasNaN = true;
-                    if (logits[v] > maxv) { maxv = logits[v]; argmax = v; }
+                // 找 top5
+                struct { float v; int id; } top[5] = {{-1e30f,-1},{-1e30f,-1},{-1e30f,-1},{-1e30f,-1},{-1e30f,-1}};
+                bool hasNaN = false;
+                for (int v = 0; v < nv; v++) {
+                    float x = logits[v];
+                    if (std::isnan(x)) { hasNaN = true; continue; }
+                    for (int k = 0; k < 5; k++) {
+                        if (x > top[k].v) {
+                            for (int m = 4; m > k; m--) top[m] = top[m-1];
+                            top[k] = {x, v}; break;
+                        }
+                    }
                 }
-                char ab[128] = {0};
-                int an = llama_token_to_piece(_vocab, argmax, ab, sizeof(ab), 0, false);
-                NSString *atxt = an>0 ? [[NSString alloc] initWithBytes:ab length:an encoding:NSUTF8StringEncoding] : @"";
-                [self log:diag fmt:@"logits[%d]: argmax=%d(%@) max=%.3f hasNaN=%d", i, argmax, atxt, maxv, hasNaN];
+                NSMutableString *t5 = [NSMutableString string];
+                for (int k = 0; k < 5; k++) {
+                    char b[64]={0}; int bn=llama_token_to_piece(_vocab, top[k].id, b, sizeof(b), 0, false);
+                    NSString *t=bn>0?[[NSString alloc] initWithBytes:b length:bn encoding:NSUTF8StringEncoding]:@"";
+                    if(t.length>12) t=[t substringToIndex:12];
+                    [t5 appendFormat:@"[%d:%.2f '%@'] ", top[k].id, top[k].v, t];
+                }
+                [self log:diag fmt:@"logits[%d] top5: %@ NaN=%d", i, t5, hasNaN];
             } else {
                 [self log:diag fmt:@"logits[%d]: NULL", i];
             }
@@ -285,8 +282,9 @@ static struct llama_batch makeBatch(const std::vector<llama_token> &tokens, int3
         // 流式：对本 token 直接 to_piece special=false
         if (pn > 0 && ptxt && onToken) onToken(ptxt);
 
-        std::vector<llama_token> next = { id };
-        struct llama_batch nb = makeBatch(next, pos, true);
+        // 用官方 batch helper：pos 由 llama_decode 自动跟踪（-1 表示续接）
+        llama_token nextTok = id;
+        struct llama_batch nb = llama_batch_get_one(&nextTok, 1);
         int32_t dec = llama_decode(_ctx, nb);
         if (i < 3) [self log:diag fmt:@"decode gen i=%d -> %d", i, dec];
         if (dec < 0) { [self log:diag fmt:@"生成 decode 失败 at i=%d", i]; break; }
