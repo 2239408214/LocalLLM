@@ -21,8 +21,7 @@ final class LlamaService: LLMService, @unchecked Sendable {
         try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
             queue.async {
                 do {
-                    try self.bridge.loadModelAtPath(
-                        url.path,
+                    try self.bridge.loadModel(atPath: url.path,
                         contextLength: Int32(parameters.contextLength),
                         gpuLayers: 0 // 第一版纯 CPU
                     )
@@ -75,8 +74,7 @@ final class LlamaService: LLMService, @unchecked Sendable {
 
         let text: String? = await withCheckedContinuation { (c: CheckedContinuation<String?, Never>) in
             queue.async {
-                let result = try? self.bridge.generateWithPrompt(
-                    prompt,
+                let result = try? self.bridge.generate(withPrompt: prompt,
                     maxTokens: Int32(parameters.maxTokens),
                     temperature: Float(parameters.temperature),
                     topP: Float(parameters.topP),
