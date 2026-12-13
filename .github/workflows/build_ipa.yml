@@ -1,0 +1,62 @@
+name: Build LocalLLM IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build-adhoc:
+    name: 编译 + ad-hoc 签名 + 导出 IPA
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 选择 Xcode 并确认版本
+        run: |
+          XC=$(ls -d /Applications/Xcode*.app | head -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+
+      - name: 安装 xcodegen
+        run: brew install xcodegen
+
+      - name: 生成 Xcode 工程
+        env:
+          TEAM_ID: AAAAAAAAAA
+          BUNDLE_ID: com.local.llm
+        run: xcodegen generate --use-cache
+
+      - name: 编译（iOS 真机切片，不签名）
+        run: |
+          xcodebuild \
+            -project LocalLLM.xcodeproj \
+            -scheme LocalLLM \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            ONLY_ACTIVE_ARCH=NO \
+            -quiet
+
+      - name: ad-hoc 签名并打包 IPA
+        run: |
+          APP=$(find DerivedData -type d -name LocalLLM.app -path '*Release-iphoneos*' | head -1)
+          test -n "$APP" || { echo "未找到 LocalLLM.app"; exit 1; }
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          codesign --force --deep --sign - Payload/LocalLLM.app
+          codesign --verify --deep --strict Payload/LocalLLM.app
+          zip -qr LocalLLM-adhoc.ipa Payload
+          ls -lh LocalLLM-adhoc.ipa
+
+      - name: 上传 IPA 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: LocalLLM-adhoc-IPA
+          path: LocalLLM-adhoc.ipa
+          if-no-files-found: error
+          retention-days: 30
