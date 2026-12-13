@@ -9,7 +9,7 @@ final class Conversation {
     var updatedAt: Date
     var modelPath: String?
 
-    // 删除会话时级联删除其下所有消息；inverse 保持双向关系一致。
+    // 删除会话时级联删除其下所有消息。
     @Relationship(deleteRule: .cascade, inverse: \ChatMessage.conversation)
     var messages: [ChatMessage]
 
