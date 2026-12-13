@@ -7,46 +7,60 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A1B2C3D4E5F60000000040 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000020 /* AppDependencies.swift */; };
-		A1B2C3D4E5F60000000041 /* LocalLLMApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000021 /* LocalLLMApp.swift */; };
-		A1B2C3D4E5F60000000042 /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000022 /* ChatMessage.swift */; };
-		A1B2C3D4E5F60000000043 /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000023 /* Conversation.swift */; };
-		A1B2C3D4E5F60000000044 /* LocalModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000024 /* LocalModel.swift */; };
-		A1B2C3D4E5F60000000045 /* ModelInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000025 /* ModelInfo.swift */; };
-		A1B2C3D4E5F60000000046 /* LLMService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000026 /* LLMService.swift */; };
-		A1B2C3D4E5F60000000047 /* MockLLMService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000027 /* MockLLMService.swift */; };
-		A1B2C3D4E5F60000000048 /* ModelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000028 /* ModelManager.swift */; };
-		A1B2C3D4E5F60000000049 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000029 /* SettingsStore.swift */; };
-		A1B2C3D4E5F6000000004A /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000002A /* ChatViewModel.swift */; };
-		A1B2C3D4E5F6000000004B /* ConversationListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000002B /* ConversationListViewModel.swift */; };
-		A1B2C3D4E5F6000000004C /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000002C /* ChatView.swift */; };
-		A1B2C3D4E5F6000000004D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000002D /* ContentView.swift */; };
-		A1B2C3D4E5F6000000004E /* ConversationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000002E /* ConversationListView.swift */; };
-		A1B2C3D4E5F6000000004F /* MessageBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000002F /* MessageBubble.swift */; };
-		A1B2C3D4E5F60000000050 /* ModelPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000030 /* ModelPickerView.swift */; };
-		A1B2C3D4E5F60000000051 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000031 /* SettingsView.swift */; };
+		A1B2C3D4E5F60000000050 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000030 /* AppDependencies.swift */; };
+		A1B2C3D4E5F60000000051 /* LocalLLMApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000031 /* LocalLLMApp.swift */; };
+		A1B2C3D4E5F60000000052 /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000032 /* ChatMessage.swift */; };
+		A1B2C3D4E5F60000000053 /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000033 /* Conversation.swift */; };
+		A1B2C3D4E5F60000000054 /* LocalModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000034 /* LocalModel.swift */; };
+		A1B2C3D4E5F60000000055 /* ModelInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000035 /* ModelInfo.swift */; };
+		A1B2C3D4E5F60000000056 /* LLMService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000036 /* LLMService.swift */; };
+		A1B2C3D4E5F60000000057 /* MockLLMService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000037 /* MockLLMService.swift */; };
+		A1B2C3D4E5F60000000058 /* ModelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000038 /* ModelManager.swift */; };
+		A1B2C3D4E5F60000000059 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000039 /* SettingsStore.swift */; };
+		A1B2C3D4E5F6000000005A /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000003A /* ChatViewModel.swift */; };
+		A1B2C3D4E5F6000000005B /* ConversationListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000003B /* ConversationListViewModel.swift */; };
+		A1B2C3D4E5F6000000005C /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000003C /* ChatView.swift */; };
+		A1B2C3D4E5F6000000005D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000003D /* ContentView.swift */; };
+		A1B2C3D4E5F6000000005E /* ConversationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000003E /* ConversationListView.swift */; };
+		A1B2C3D4E5F6000000005F /* MessageBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000003F /* MessageBubble.swift */; };
+		A1B2C3D4E5F60000000060 /* ModelPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000040 /* ModelPickerView.swift */; };
+		A1B2C3D4E5F60000000061 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000041 /* SettingsView.swift */; };
+		A1B2C3D4E5F60000000062 /* LlamaBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000042 /* LlamaBridge.mm */; };
+		A1B2C3D4E5F60000000080 /* libllama.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000070 /* libllama.a */; };
+		A1B2C3D4E5F60000000081 /* libggml.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000071 /* libggml.a */; };
+		A1B2C3D4E5F60000000082 /* libggml-base.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000072 /* libggml-base.a */; };
+		A1B2C3D4E5F60000000083 /* libggml-cpu.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000073 /* libggml-cpu.a */; };
+		A1B2C3D4E5F60000000084 /* libggml-metal.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000074 /* libggml-metal.a */; };
+		A1B2C3D4E5F60000000085 /* libggml-blas.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000075 /* libggml-blas.a */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		A1B2C3D4E5F60000000004 /* LocalLLM.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LocalLLM.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A1B2C3D4E5F60000000020 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDependencies.swift; path = LocalLLM/App/AppDependencies.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000021 /* LocalLLMApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocalLLMApp.swift; path = LocalLLM/App/LocalLLMApp.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000022 /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChatMessage.swift; path = LocalLLM/Models/ChatMessage.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000023 /* Conversation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Conversation.swift; path = LocalLLM/Models/Conversation.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000024 /* LocalModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocalModel.swift; path = LocalLLM/Models/LocalModel.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000025 /* ModelInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ModelInfo.swift; path = LocalLLM/Models/ModelInfo.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000026 /* LLMService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LLMService.swift; path = LocalLLM/Services/LLMService.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000027 /* MockLLMService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MockLLMService.swift; path = LocalLLM/Services/MockLLMService.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000028 /* ModelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ModelManager.swift; path = LocalLLM/Services/ModelManager.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000029 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsStore.swift; path = LocalLLM/Services/SettingsStore.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F6000000002A /* ChatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChatViewModel.swift; path = LocalLLM/ViewModels/ChatViewModel.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F6000000002B /* ConversationListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ConversationListViewModel.swift; path = LocalLLM/ViewModels/ConversationListViewModel.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F6000000002C /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChatView.swift; path = LocalLLM/Views/ChatView.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F6000000002D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ContentView.swift; path = LocalLLM/Views/ContentView.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F6000000002E /* ConversationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ConversationListView.swift; path = LocalLLM/Views/ConversationListView.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F6000000002F /* MessageBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MessageBubble.swift; path = LocalLLM/Views/MessageBubble.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000030 /* ModelPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ModelPickerView.swift; path = LocalLLM/Views/ModelPickerView.swift; sourceTree = SOURCE_ROOT; };
-		A1B2C3D4E5F60000000031 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsView.swift; path = LocalLLM/Views/SettingsView.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000030 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDependencies.swift; path = LocalLLM/App/AppDependencies.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000031 /* LocalLLMApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocalLLMApp.swift; path = LocalLLM/App/LocalLLMApp.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000032 /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChatMessage.swift; path = LocalLLM/Models/ChatMessage.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000033 /* Conversation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Conversation.swift; path = LocalLLM/Models/Conversation.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000034 /* LocalModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocalModel.swift; path = LocalLLM/Models/LocalModel.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000035 /* ModelInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ModelInfo.swift; path = LocalLLM/Models/ModelInfo.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000036 /* LLMService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LLMService.swift; path = LocalLLM/Services/LLMService.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000037 /* MockLLMService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MockLLMService.swift; path = LocalLLM/Services/MockLLMService.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000038 /* ModelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ModelManager.swift; path = LocalLLM/Services/ModelManager.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000039 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsStore.swift; path = LocalLLM/Services/SettingsStore.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F6000000003A /* ChatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChatViewModel.swift; path = LocalLLM/ViewModels/ChatViewModel.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F6000000003B /* ConversationListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ConversationListViewModel.swift; path = LocalLLM/ViewModels/ConversationListViewModel.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F6000000003C /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChatView.swift; path = LocalLLM/Views/ChatView.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F6000000003D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ContentView.swift; path = LocalLLM/Views/ContentView.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F6000000003E /* ConversationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ConversationListView.swift; path = LocalLLM/Views/ConversationListView.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F6000000003F /* MessageBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MessageBubble.swift; path = LocalLLM/Views/MessageBubble.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000040 /* ModelPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ModelPickerView.swift; path = LocalLLM/Views/ModelPickerView.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000041 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsView.swift; path = LocalLLM/Views/SettingsView.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000042 /* LlamaBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = LlamaBridge.mm; path = LocalLLM/Services/Llama/LlamaBridge.mm; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000070 /* libllama.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libllama.a; path = vendor/llama-build/src/Release-iphoneos/libllama.a; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000071 /* libggml.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml.a; path = vendor/llama-build/ggml/src/Release-iphoneos/libggml.a; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000072 /* libggml-base.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-base.a; path = vendor/llama-build/ggml/src/Release-iphoneos/libggml-base.a; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000073 /* libggml-cpu.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-cpu.a; path = vendor/llama-build/ggml/src/Release-iphoneos/libggml-cpu.a; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000074 /* libggml-metal.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-metal.a; path = vendor/llama-build/ggml/src/ggml-metal/Release-iphoneos/libggml-metal.a; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000075 /* libggml-blas.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-blas.a; path = vendor/llama-build/ggml/src/ggml-blas/Release-iphoneos/libggml-blas.a; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -54,6 +68,12 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1B2C3D4E5F60000000080 /* libllama.a in Frameworks */,
+				A1B2C3D4E5F60000000081 /* libggml.a in Frameworks */,
+				A1B2C3D4E5F60000000082 /* libggml-base.a in Frameworks */,
+				A1B2C3D4E5F60000000083 /* libggml-cpu.a in Frameworks */,
+				A1B2C3D4E5F60000000084 /* libggml-metal.a in Frameworks */,
+				A1B2C3D4E5F60000000085 /* libggml-blas.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -68,6 +88,7 @@
 				A1B2C3D4E5F60000000012 /* Services */,
 				A1B2C3D4E5F60000000013 /* ViewModels */,
 				A1B2C3D4E5F60000000014 /* Views */,
+				A1B2C3D4E5F60000000015 /* Llama */,
 				A1B2C3D4E5F60000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -83,8 +104,8 @@
 		A1B2C3D4E5F60000000010 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				A1B2C3D4E5F60000000020 /* AppDependencies.swift */,
-				A1B2C3D4E5F60000000021 /* LocalLLMApp.swift */,
+				A1B2C3D4E5F60000000030 /* AppDependencies.swift */,
+				A1B2C3D4E5F60000000031 /* LocalLLMApp.swift */,
 			);
 			path = LocalLLM/App;
 			sourceTree = SOURCE_ROOT;
@@ -92,10 +113,10 @@
 		A1B2C3D4E5F60000000011 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				A1B2C3D4E5F60000000022 /* ChatMessage.swift */,
-				A1B2C3D4E5F60000000023 /* Conversation.swift */,
-				A1B2C3D4E5F60000000024 /* LocalModel.swift */,
-				A1B2C3D4E5F60000000025 /* ModelInfo.swift */,
+				A1B2C3D4E5F60000000032 /* ChatMessage.swift */,
+				A1B2C3D4E5F60000000033 /* Conversation.swift */,
+				A1B2C3D4E5F60000000034 /* LocalModel.swift */,
+				A1B2C3D4E5F60000000035 /* ModelInfo.swift */,
 			);
 			path = LocalLLM/Models;
 			sourceTree = SOURCE_ROOT;
@@ -103,10 +124,10 @@
 		A1B2C3D4E5F60000000012 /* Services */ = {
 			isa = PBXGroup;
 			children = (
-				A1B2C3D4E5F60000000026 /* LLMService.swift */,
-				A1B2C3D4E5F60000000027 /* MockLLMService.swift */,
-				A1B2C3D4E5F60000000028 /* ModelManager.swift */,
-				A1B2C3D4E5F60000000029 /* SettingsStore.swift */,
+				A1B2C3D4E5F60000000036 /* LLMService.swift */,
+				A1B2C3D4E5F60000000037 /* MockLLMService.swift */,
+				A1B2C3D4E5F60000000038 /* ModelManager.swift */,
+				A1B2C3D4E5F60000000039 /* SettingsStore.swift */,
 			);
 			path = LocalLLM/Services;
 			sourceTree = SOURCE_ROOT;
@@ -114,8 +135,8 @@
 		A1B2C3D4E5F60000000013 /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
-				A1B2C3D4E5F6000000002A /* ChatViewModel.swift */,
-				A1B2C3D4E5F6000000002B /* ConversationListViewModel.swift */,
+				A1B2C3D4E5F6000000003A /* ChatViewModel.swift */,
+				A1B2C3D4E5F6000000003B /* ConversationListViewModel.swift */,
 			);
 			path = LocalLLM/ViewModels;
 			sourceTree = SOURCE_ROOT;
@@ -123,14 +144,22 @@
 		A1B2C3D4E5F60000000014 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				A1B2C3D4E5F6000000002C /* ChatView.swift */,
-				A1B2C3D4E5F6000000002D /* ContentView.swift */,
-				A1B2C3D4E5F6000000002E /* ConversationListView.swift */,
-				A1B2C3D4E5F6000000002F /* MessageBubble.swift */,
-				A1B2C3D4E5F60000000030 /* ModelPickerView.swift */,
-				A1B2C3D4E5F60000000031 /* SettingsView.swift */,
+				A1B2C3D4E5F6000000003C /* ChatView.swift */,
+				A1B2C3D4E5F6000000003D /* ContentView.swift */,
+				A1B2C3D4E5F6000000003E /* ConversationListView.swift */,
+				A1B2C3D4E5F6000000003F /* MessageBubble.swift */,
+				A1B2C3D4E5F60000000040 /* ModelPickerView.swift */,
+				A1B2C3D4E5F60000000041 /* SettingsView.swift */,
 			);
 			path = LocalLLM/Views;
+			sourceTree = SOURCE_ROOT;
+		};
+		A1B2C3D4E5F60000000015 /* Llama */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F60000000042 /* LlamaBridge.mm */,
+			);
+			path = LocalLLM/Services/Llama;
 			sourceTree = SOURCE_ROOT;
 		};
 /* End PBXGroup section */
@@ -186,24 +215,25 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A1B2C3D4E5F60000000040 /* AppDependencies.swift in Sources */,
-				A1B2C3D4E5F60000000041 /* LocalLLMApp.swift in Sources */,
-				A1B2C3D4E5F60000000042 /* ChatMessage.swift in Sources */,
-				A1B2C3D4E5F60000000043 /* Conversation.swift in Sources */,
-				A1B2C3D4E5F60000000044 /* LocalModel.swift in Sources */,
-				A1B2C3D4E5F60000000045 /* ModelInfo.swift in Sources */,
-				A1B2C3D4E5F60000000046 /* LLMService.swift in Sources */,
-				A1B2C3D4E5F60000000047 /* MockLLMService.swift in Sources */,
-				A1B2C3D4E5F60000000048 /* ModelManager.swift in Sources */,
-				A1B2C3D4E5F60000000049 /* SettingsStore.swift in Sources */,
-				A1B2C3D4E5F6000000004A /* ChatViewModel.swift in Sources */,
-				A1B2C3D4E5F6000000004B /* ConversationListViewModel.swift in Sources */,
-				A1B2C3D4E5F6000000004C /* ChatView.swift in Sources */,
-				A1B2C3D4E5F6000000004D /* ContentView.swift in Sources */,
-				A1B2C3D4E5F6000000004E /* ConversationListView.swift in Sources */,
-				A1B2C3D4E5F6000000004F /* MessageBubble.swift in Sources */,
-				A1B2C3D4E5F60000000050 /* ModelPickerView.swift in Sources */,
-				A1B2C3D4E5F60000000051 /* SettingsView.swift in Sources */,
+				A1B2C3D4E5F60000000050 /* AppDependencies.swift in Sources */,
+				A1B2C3D4E5F60000000051 /* LocalLLMApp.swift in Sources */,
+				A1B2C3D4E5F60000000052 /* ChatMessage.swift in Sources */,
+				A1B2C3D4E5F60000000053 /* Conversation.swift in Sources */,
+				A1B2C3D4E5F60000000054 /* LocalModel.swift in Sources */,
+				A1B2C3D4E5F60000000055 /* ModelInfo.swift in Sources */,
+				A1B2C3D4E5F60000000056 /* LLMService.swift in Sources */,
+				A1B2C3D4E5F60000000057 /* MockLLMService.swift in Sources */,
+				A1B2C3D4E5F60000000058 /* ModelManager.swift in Sources */,
+				A1B2C3D4E5F60000000059 /* SettingsStore.swift in Sources */,
+				A1B2C3D4E5F6000000005A /* ChatViewModel.swift in Sources */,
+				A1B2C3D4E5F6000000005B /* ConversationListViewModel.swift in Sources */,
+				A1B2C3D4E5F6000000005C /* ChatView.swift in Sources */,
+				A1B2C3D4E5F6000000005D /* ContentView.swift in Sources */,
+				A1B2C3D4E5F6000000005E /* ConversationListView.swift in Sources */,
+				A1B2C3D4E5F6000000005F /* MessageBubble.swift in Sources */,
+				A1B2C3D4E5F60000000060 /* ModelPickerView.swift in Sources */,
+				A1B2C3D4E5F60000000061 /* SettingsView.swift in Sources */,
+				A1B2C3D4E5F60000000062 /* LlamaBridge.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -226,9 +256,10 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = c++17;
+				CLANG_CXX_LIBRARY = libc++;
 				COPY_PHASE_STRIP = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -246,9 +277,10 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = c++17;
+				CLANG_CXX_LIBRARY = libc++;
 				COPY_PHASE_STRIP = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -273,6 +305,19 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SWIFT_OBJC_BRIDGING_HEADER = LocalLLM/App/LocalLLM-Bridging-Header.h;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/vendor/include",
+					"$(inherited)",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+				);
+				OTHER_LDFLAGS = (
+					"-lc++",
+					"-framework Foundation",
+					"$(inherited)",
+				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -301,6 +346,19 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SWIFT_OBJC_BRIDGING_HEADER = LocalLLM/App/LocalLLM-Bridging-Header.h;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/vendor/include",
+					"$(inherited)",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+				);
+				OTHER_LDFLAGS = (
+					"-lc++",
+					"-framework Foundation",
+					"$(inherited)",
+				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -331,8 +389,8 @@
 		A1B2C3D4E5F6000000000A = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A1B2C3D4E5F6000000000D /* Debug */,
-				A1B2C3D4E5F6000000000E /* Release */,
+				A1B2C3D4E5F6000000000B /* Debug */,
+				A1B2C3D4E5F6000000000C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
