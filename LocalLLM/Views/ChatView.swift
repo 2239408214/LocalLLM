@@ -1,12 +1,13 @@
 import SwiftUI
 import SwiftData
 
-/// 完整聊天页面：消息列表、输入框、发送/停止、加载状态、自动滚动、流式显示。
+/// 聊天页面：标题、消息列表、气泡、多行输入、发送按钮、自动滚动、加载状态。
 struct ChatView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \ChatMessage.createdAt) private var allMessages: [ChatMessage]
 
     let conversation: Conversation
+
     @State private var viewModel: ChatViewModel?
 
     private var messages: [ChatMessage] {
@@ -16,7 +17,7 @@ struct ChatView: View {
     var body: some View {
         Group {
             if let viewModel {
-                chatContent(viewModel)
+                content(with: viewModel)
             } else {
                 ProgressView()
             }
@@ -31,46 +32,56 @@ struct ChatView: View {
     }
 
     @ViewBuilder
-    private func chatContent(_ vm: ChatViewModel) -> some View {
-        VStack(spacing: 0) {
-            messageList(vm)
-            Divider()
-            composer(vm)
-        }
-        .safeAreaInset(edge: .top) {
-            if let error = vm.errorMessage {
-                Text(error)
-                    .font(.caption)
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.red)
-                    .clipShape(Capsule())
-                    .padding(.top, 4)
+    private func content(with viewModel: ChatViewModel) -> some View {
+        messageList
+            .safeAreaInset(edge: .bottom) {
+                composer(with: viewModel)
             }
-        }
+            .safeAreaInset(edge: .top) {
+                if let error = viewModel.errorMessage {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color.red)
+                        .clipShape(Capsule())
+                        .padding(.top, 4)
+                }
+            }
     }
 
     @ViewBuilder
-    private func messageList(_ vm: ChatViewModel) -> some View {
+    private var messageList: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(spacing: 12) {
-                    ForEach(Array(messages.enumerated()), id: \.element.id) { _, message in
-                        MessageBubbleView(message: message)
+                LazyVStack(spacing: 10) {
+                    ForEach(messages) { message in
+                        MessageBubble(message: message)
+                            .id(message.id)
                     }
-                    if vm.isGenerating || !vm.streamingText.isEmpty {
-                        MessageBubbleView(role: "assistant", content: vm.streamingText, isStreaming: true)
-                            .id("streaming")
+                    if viewModel?.isReplying == true {
+                        HStack {
+                            ProgressView()
+                                .controlSize(.small)
+                            Text("正在回复…")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                        }
+                        .padding(.horizontal)
+                        .id("replying")
                     }
                 }
                 .padding()
             }
             .onAppear { scrollToBottom(proxy, animated: false) }
-            .onChange(of: messages.count) { _, _ in scrollToBottom(proxy, animated: true) }
-            .onChange(of: vm.streamingText) { _, _ in
-                withAnimation(.linear(duration: 0.1)) {
-                    proxy.scrollTo("streaming", anchor: .bottom)
+            .onChange(of: messages.count) { _, _ in
+                scrollToBottom(proxy, animated: true)
+            }
+            .onChange(of: viewModel?.isReplying) { _, _ in
+                if viewModel?.isReplying == true {
+                    withAnimation { proxy.scrollTo("replying", anchor: .bottom) }
                 }
             }
         }
@@ -86,33 +97,26 @@ struct ChatView: View {
     }
 
     @ViewBuilder
-    private func composer(_ vm: ChatViewModel) -> some View {
+    private func composer(with viewModel: ChatViewModel) -> some View {
         HStack(alignment: .bottom, spacing: 8) {
-            TextField("输入消息…", text: Binding(get: { vm.inputText }, set: { vm.inputText = $0 }), axis: .vertical)
-                .textFieldStyle(.roundedBorder)
-                .lineLimit(1...5)
-                .disabled(vm.isGenerating)
+            TextField("输入消息…", text: Binding(
+                get: { viewModel.inputText },
+                set: { viewModel.inputText = $0 }
+            ), axis: .vertical)
+            .textFieldStyle(.roundedBorder)
+            .lineLimit(1...5)
+            .disabled(viewModel.isReplying)
 
-            if vm.isGenerating {
-                Button {
-                    vm.stopGenerating()
-                } label: {
-                    Image(systemName: "stop.circle.fill")
-                        .font(.title)
-                        .foregroundStyle(.red)
-                }
-                .accessibilityLabel("停止生成")
-            } else {
-                Button {
-                    vm.sendMessage()
-                } label: {
-                    Image(systemName: "arrow.up.circle.fill")
-                        .font(.title)
-                }
-                .disabled(vm.inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                .accessibilityLabel("发送")
+            Button {
+                Task { await viewModel.sendMessage() }
+            } label: {
+                Image(systemName: "arrow.up.circle.fill")
+                    .font(.title)
             }
+            .disabled(!viewModel.canSend)
+            .accessibilityLabel("发送")
         }
         .padding()
+        .background(.bar)
     }
 }
