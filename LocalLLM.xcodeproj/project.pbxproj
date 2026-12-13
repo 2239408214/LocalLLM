@@ -34,6 +34,8 @@
 		A1B2C3D4E5F60000000083 /* libggml-cpu.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000073 /* libggml-cpu.a */; };
 		A1B2C3D4E5F60000000084 /* libggml-metal.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000074 /* libggml-metal.a */; };
 		A1B2C3D4E5F60000000085 /* libggml-blas.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000075 /* libggml-blas.a */; };
+		A1B2C3D4E5F60000000089 /* LlamaBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000088 /* LlamaBridge.mm */; };
+		A1B2C3D4E5F6000000008B /* LocalLLMRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000008A /* LocalLLMRunner.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -65,6 +67,9 @@
 		A1B2C3D4E5F60000000073 /* libggml-cpu.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-cpu.a; path = vendor/llama-build/ggml/src/Release-iphoneos/libggml-cpu.a; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F60000000074 /* libggml-metal.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-metal.a; path = vendor/llama-build/ggml/src/ggml-metal/Release-iphoneos/libggml-metal.a; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F60000000075 /* libggml-blas.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libggml-blas.a; path = vendor/llama-build/ggml/src/ggml-blas/Release-iphoneos/libggml-blas.a; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000086 /* LlamaBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = LlamaBridge.h; path = LocalLLM/Services/Runner/LlamaBridge.h; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60000000088 /* LlamaBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = LlamaBridge.mm; path = LocalLLM/Services/Runner/LlamaBridge.mm; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F6000000008A /* LocalLLMRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocalLLMRunner.swift; path = LocalLLM/Services/Runner/LocalLLMRunner.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -88,6 +93,7 @@
 				A1B2C3D4E5F60000000015 /* Llama */,
 				A1B2C3D4E5F60000000016 /* LlamaSvc */,
 				A1B2C3D4E5F60000000003 /* Products */,
+				A1B2C3D4E5F60000000090 /* Runner */,
 			);
 			sourceTree = "<group>";
 		};
@@ -169,6 +175,16 @@
 			path = LocalLLM/Services/Llama;
 			sourceTree = SOURCE_ROOT;
 		};
+		A1B2C3D4E5F60000000090 /* Runner */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F60000000086 /* LlamaBridge.h */,
+				A1B2C3D4E5F60000000088 /* LlamaBridge.mm */,
+				A1B2C3D4E5F6000000008A /* LocalLLMRunner.swift */,
+			);
+			path = LocalLLM/Services/Runner;
+			sourceTree = SOURCE_ROOT;
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -246,6 +262,8 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+				A1B2C3D4E5F60000000089 /* LlamaBridge.mm in Sources */,
+				A1B2C3D4E5F6000000008B /* LocalLLMRunner.swift in Sources */,
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXResourcesBuildPhase section */
@@ -319,6 +337,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/vendor/include",
 					"$(SRCROOT)/LocalLLM/Services/Llama",
+					"$(SRCROOT)/LocalLLM/Services/Runner",
 					"$(inherited)",
 				);
 				LIBRARY_SEARCH_PATHS = (
@@ -369,6 +388,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/vendor/include",
 					"$(SRCROOT)/LocalLLM/Services/Llama",
+					"$(SRCROOT)/LocalLLM/Services/Runner",
 					"$(inherited)",
 				);
 				LIBRARY_SEARCH_PATHS = (
