@@ -240,37 +240,49 @@ static struct llama_batch makeBatch(const std::vector<llama_token> &tokens, int3
     }
 
     // 4) 生成循环：累积 token，最后统一 detokenize（修 UTF-8 乱码）
+    // 关键：llama_sampler_sample() 内部已经调用了 llama_sampler_accept()，
+    // 千万不要再手动 accept —— 重复 accept 会破坏 penalties/dist 采样器状态，
+    // 导致重复字（"等等等"）和乱码数字。
     std::vector<llama_token> generated;
     int bos = llama_vocab_bos(_vocab), eos = llama_vocab_eos(_vocab);
     for (int i = 0; i < maxTokens; i++) {
         if (cancelCheck && cancelCheck()) { [self log:diag fmt:@"取消 at i=%d", i]; break; }
-        llama_token id = llama_sampler_sample(sampler, _ctx, -1);
 
-        // 概率：采样前 logits 的 softmax（采样器已 apply，取采样的 token 概率）
-        float prob = 0.0f;
-        float *logits = llama_get_logits(_ctx);
-        if (logits && id >= 0) {
-            int nv = llama_vocab_n_tokens(_vocab);
-            float maxv = logits[0];
-            for (int v = 1; v < nv; v++) if (logits[v] > maxv) maxv = logits[v];
-            double sum = 0; for (int v = 0; v < nv; v++) sum += exp(logits[v] - maxv);
-            prob = (float)(exp(logits[id] - maxv) / sum);
+        // 采样前打印 logits 诊断（argmax/top5/NaN）——确认 forward 输出是否正常
+        if (i < 3) {
+            const float *logits = llama_get_logits_ith(_ctx, -1);
+            if (logits) {
+                int nv = llama_vocab_n_tokens(_vocab);
+                int argmax = 0; float maxv = logits[0]; bool hasNaN = false;
+                for (int v = 1; v < nv; v++) {
+                    if (std::isnan(logits[v])) hasNaN = true;
+                    if (logits[v] > maxv) { maxv = logits[v]; argmax = v; }
+                }
+                char ab[128] = {0};
+                int an = llama_token_to_piece(_vocab, argmax, ab, sizeof(ab), 0, false);
+                NSString *atxt = an>0 ? [[NSString alloc] initWithBytes:ab length:an encoding:NSUTF8StringEncoding] : @"";
+                [self log:diag fmt:@"logits[%d]: argmax=%d(%@) max=%.3f hasNaN=%d", i, argmax, atxt, maxv, hasNaN];
+            } else {
+                [self log:diag fmt:@"logits[%d]: NULL", i];
+            }
         }
+
+        llama_token id = llama_sampler_sample(sampler, _ctx, -1);  // 内部已 accept
 
         char piece[256] = {0};
         int32_t pn = llama_token_to_piece(_vocab, id, piece, sizeof(piece), 0, false);
         NSString *ptxt = pn > 0 ? [[NSString alloc] initWithBytes:piece length:pn encoding:NSUTF8StringEncoding] : @"";
         if (i < 20) {
-            [self log:diag fmt:@"sample[%d] id=%d text=%@ prob=%.4f BOS=%d EOS=%d",
-                i, id, ptxt.length>20?[ptxt substringToIndex:20]:ptxt, prob, (id==bos), (id==eos)];
+            [self log:diag fmt:@"sample[%d] id=%d text=%@ BOS=%d EOS=%d",
+                i, id, ptxt.length>20?[ptxt substringToIndex:20]:ptxt, (id==bos), (id==eos)];
         }
         if (id < 0 || id == eos) { [self log:diag fmt:@"stop: id<0 or EOS at i=%d", i]; break; }
         if (id == bos && i == 0) { [self log:diag fmt:@"WARN: 第一个 token 是 BOS（可能重复插入）"]; }
 
         generated.push_back(id);
-        llama_sampler_accept(sampler, id);
+        // 不再手动 llama_sampler_accept —— sample 内部已做。
 
-        // 流式：用累积 detokenize 的增量（简单处理：对本 token 直接 to_piece special=false）
+        // 流式：对本 token 直接 to_piece special=false
         if (pn > 0 && ptxt && onToken) onToken(ptxt);
 
         std::vector<llama_token> next = { id };
