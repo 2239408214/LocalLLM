@@ -12,6 +12,8 @@ final class ChatViewModel {
     var streamingText: String = ""
     var errorMessage: String?
     var lastResult: GenerationResult?
+    /// 真实推理的诊断日志（失败时显示，供排查）。
+    var diagnosticsText: String?
 
     private let modelContext: ModelContext
     private let conversation: Conversation
@@ -71,6 +73,7 @@ final class ChatViewModel {
         isGenerating = true
         streamingText = ""
         lastResult = nil
+        diagnosticsText = nil
         let messages = conversation.messages
         let params = deps.settings.parameters
         let service = deps.llmService
@@ -90,6 +93,10 @@ final class ChatViewModel {
             } catch let error as LLMError {
                 await MainActor.run {
                     guard let self else { return }
+                    // 真实推理失败时读取桥接诊断日志，显示在页面。
+                    if let llama = deps.llamaService as? LlamaService, !llama.lastDiagnostics.isEmpty {
+                        self.diagnosticsText = llama.lastDiagnostics
+                    }
                     // 取消时保留已生成内容。
                     self.finishGeneration(result: nil, error: error)
                 }
