@@ -13,6 +13,12 @@ final class Conversation {
     @Relationship(deleteRule: .cascade, inverse: \ChatMessage.conversation)
     var messages: [ChatMessage]
 
+    /// 当前模型显示名：从 modelPath 提取文件名；未选择时为 nil。
+    var modelName: String? {
+        guard let path = modelPath, !path.isEmpty else { return nil }
+        return (path as NSString).lastPathComponent
+    }
+
     init(
         id: UUID = UUID(),
         title: String = "新对话",
